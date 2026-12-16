@@ -111,8 +111,10 @@ def _lines_with_breaks(el) -> list[str]:
 def _parse_top_box(doc) -> dict:
     """Label : value lines from the identity box."""
     container = None
+    # Some villages no longer show an LGD Code row; the identity box still
+    # always starts with "Village Name", so do not require LGD Code here.
     for el in doc.xpath("//div[contains(@class,'boxinside2')]"):
-        if "LGD Code" in el.text_content() and "Village Name" in el.text_content():
+        if "Village Name" in el.text_content():
             container = el
             break
     if container is None:
@@ -124,7 +126,7 @@ def _parse_top_box(doc) -> dict:
                 p = p.getparent()
                 if p is None:
                     break
-                if "LGD Code" in p.text_content() and len(p.text_content()) < 8000:
+                if "Village Name" in p.text_content() and len(p.text_content()) < 8000:
                     container = p
                     break
             if container is not None:

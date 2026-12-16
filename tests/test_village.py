@@ -184,3 +184,25 @@ def test_cheriyanad_fields_and_sub_villages():
     assert rels["sub_village"] == 6
     assert rels["has_poi"] == 61
     assert res["warnings"] == []
+
+
+def test_village_page_without_lgd_code_is_not_empty():
+    """Some valid village pages omit the LGD Code row; they must still parse."""
+    html = '''<html><head><title>Warishpur Village, Kanpur Dehat District, Uttar Pradesh</title></head><body>
+    <input type="hidden" name="villageId" value="2633225" />
+    <div class="boxinside2"><span class="bodytextGreenBold">Village Name :</span> Warishpur ( वारीशपुर ) <br>
+    <span class="bodytextGreenBold">Tehsil Name</span> : Malasa<br>
+    <span class="bodytextGreenBold">District</span> : Kanpur Dehat<br>
+    <span class="bodytextGreenBold">State</span> : Uttar Pradesh<br></div>
+    <div class="lgd-admin"><div class="lgd-admin-title">Administration</div></div></body></html>'''
+    url = "https://www.onefivenine.com/india/villages/Kanpur-Dehat/Malasa/Warishpur"
+    res = parse_page("village_detail", html, url)
+    assert res["status"] == "ok", res.get("reason")
+    vd = next(d for _, d in res["records"] if d.get("_table") == "village_detail")
+    assert vd["name"] == "Warishpur"
+    assert vd["local_name"] == "वारीशपुर"
+    assert vd["site_village_id"] == "2633225"
+    assert vd["taluk_name"] == "Malasa"
+    assert vd["district"] == "Kanpur Dehat"
+    assert vd["state"] == "Uttar Pradesh"
+    assert vd["lgd_code"] is None

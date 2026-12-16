@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import email.utils
 import math
+import os
 import threading
 import time
 from datetime import timezone
 from typing import Any
+from urllib.parse import urljoin, urlsplit
 
 import requests
 
@@ -317,7 +319,17 @@ class Fetcher:
         default_cooldown: float = 30.0,
         pool_connections: int = 10,
         pool_maxsize: int = 10,
+        origin_ip: str | None = None,
+        origin_host: str | None = None,
     ):
+        # Optional origin-server mode: connect to the site's origin IP over
+        # plain HTTP with the public Host header, bypassing Cloudflare (which
+        # challenges datacenter/GitHub runner IPs). Canonical URLs returned by
+        # get() keep the public https://<origin_host>/... form.
+        self.origin_ip = (origin_ip if origin_ip is not None
+                          else os.environ.get("ONEFIVENINE_ORIGIN_IP", "")).strip() or None
+        self.origin_host = (origin_host if origin_host is not None
+                            else os.environ.get("ONEFIVENINE_ORIGIN_HOST", "www.onefivenine.com")).strip() or "www.onefivenine.com"
         if isinstance(proxies, ProxyPool):
             self.pool = proxies
         else:
@@ -400,6 +412,44 @@ class Fetcher:
     def stats(self) -> dict[str, Any]:
         return self.pool.stats()
 
+    ORIGIN_HOSTS = frozenset({"www.onefivenine.com", "onefivenine.com"})
+
+    def _fetch_origin(self, session: requests.Session, url: str):
+        """Fetch url via the origin IP (HTTP + Host header), following
+        same-site redirects ourselves and returning (response, canonical_url)."""
+        p = urlsplit(url)
+        cur = f"https://{self.origin_host}{p.path or '/'}"
+        if p.query:
+            cur += "?" + p.query
+        response = None
+        for _ in range(6):
+            cp = urlsplit(cur)
+            target = f"http://{self.origin_ip}{cp.path or '/'}"
+            if cp.query:
+                target += "?" + cp.query
+            response = session.get(
+                target, headers={"Host": self.origin_host},
+                timeout=self.timeout, allow_redirects=False,
+            )
+            status = self._status(response)
+            if status in (301, 302, 303, 307, 308):
+                headers = getattr(response, "headers", None)
+                loc = headers.get("Location") if headers is not None else None
+                if not loc:
+                    break
+                nxt = urljoin(cur, loc)
+                np = urlsplit(nxt)
+                allowed = set(self.ORIGIN_HOSTS) | {self.origin_host.lower()}
+                if (np.hostname or "").lower() not in allowed:
+                    cur = nxt
+                    break
+                cur = f"https://{self.origin_host}{np.path or '/'}"
+                if np.query:
+                    cur += "?" + np.query
+                continue
+            break
+        return response, cur
+
     def get(self, url: str) -> dict[str, Any]:
         start = time.monotonic()
         attempts = 0
@@ -408,6 +458,9 @@ class Fetcher:
         last_text: str | None = None
         last_url: str | None = None
         last_error: str | None = None
+        use_origin = bool(self.origin_ip) and (
+            (urlsplit(url).hostname or "").lower() in self.ORIGIN_HOSTS
+        )
 
         while attempts < self.max_attempts:
             proxy = self.pool.acquire()
@@ -416,19 +469,32 @@ class Fetcher:
             attempts += 1
             session = self._session_for(proxy)
 
-            try:
-                response = session.get(url, timeout=self.timeout)
-            except (requests.RequestException, TimeoutError, OSError) as exc:
-                last_status = None
-                last_text = None
-                last_url = None
-                last_error = f"{type(exc).__name__}: {exc}"
-                self.pool.mark_error(proxy)
-                continue
-
-            status = self._status(response)
-            text = self._response_text(response)
-            final_url = getattr(response, "url", None) or url
+            if use_origin:
+                try:
+                    response, canonical = self._fetch_origin(session, url)
+                except (requests.RequestException, TimeoutError, OSError) as exc:
+                    last_status = None
+                    last_text = None
+                    last_url = None
+                    last_error = f"{type(exc).__name__}: {exc}"
+                    self.pool.mark_error(proxy)
+                    continue
+                status = self._status(response)
+                text = self._response_text(response)
+                final_url = canonical
+            else:
+                try:
+                    response = session.get(url, timeout=self.timeout)
+                except (requests.RequestException, TimeoutError, OSError) as exc:
+                    last_status = None
+                    last_text = None
+                    last_url = None
+                    last_error = f"{type(exc).__name__}: {exc}"
+                    self.pool.mark_error(proxy)
+                    continue
+                status = self._status(response)
+                text = self._response_text(response)
+                final_url = getattr(response, "url", None) or url
             last_status = status
             last_text = text
             last_url = final_url

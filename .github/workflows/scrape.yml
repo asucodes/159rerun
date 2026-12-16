@@ -1,13 +1,17 @@
 name: onefivenine scrape
 
-# Sharded scrape using GitHub-hosted runners. Each matrix job = one runner IP.
+# Sharded scrape using GitHub-hosted runners (40 concurrent jobs on Pro).
+# Each matrix job = one runner IP; fetches through the origin IP (Host header)
+# because Cloudflare challenges GitHub runner IPs.
+#
 # Stages:
 #   villages  -> village pages + 6 per-village APIs (inventories/village-details.txt.gz)
 #   listings  -> town/category listing pages (inventories/place-listings.txt.gz)
 #   places    -> unique place detail pages; built from previous ofn-placeids-* artifacts
-# Artifacts:
-#   ofn-<stage>-<task>          parquet (+ raw gz when keep_raw=true) + place_urls.txt if any
-#   ofn-placeids-<stage>-<task> place_urls.txt only (small; used to build places inventory)
+#
+# Artifacts per task:
+#   ofn-<stage>-<task>          Parquet + place_urls.txt (+ raw gz if keep_raw=true)
+#   ofn-placeids-<stage>-<task> place_urls.txt only (small; feeds the places stage)
 
 on:
   workflow_dispatch:
@@ -18,86 +22,136 @@ on:
         options: [villages, listings, places]
         default: villages
       start_task:
-        description: "First task id (start_task += task_count per wave)"
+        description: "First task id"
         type: number
         default: 0
       task_count:
-        description: "Matrix jobs in this run (max 40 for GitHub Pro)"
+        description: "Tasks in this dispatch (matrix size; max 256)"
         type: number
-        default: 40
+        default: 160
       chunk_size:
-        description: "URLs per task (villages 1500; listings 5000)"
+        description: "URLs per task (villages 1200; listings/places 5000)"
         type: number
-        default: 1500
+        default: 1200
       rate:
-        description: "Requests/second per runner"
+        description: "Requests/second per runner job"
         type: number
         default: 1.0
+      workers:
+        description: "In-flight workers per runner job"
+        type: number
+        default: 4
+      max_parallel:
+        description: "Concurrent jobs (max 40 on GitHub Pro)"
+        type: number
+        default: 40
       keep_raw:
         description: "Upload raw gz archive in artifacts"
+        type: boolean
+        default: false
+      auto_continue:
+        description: "Dispatch the next batch automatically when done"
         type: boolean
         default: false
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 jobs:
-  plan:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-    steps:
-      - id: plan
-        env:
-          TASKS: ${{ inputs.task_count }}
-        run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
-          n = max(1, min(256, int(os.environ.get('TASKS') or 1)))
-          print("matrix=" + json.dumps(list(range(n))))
-          PY
-
   prepare_places:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 300
+    outputs:
+      places_total: ${{ steps.build.outputs.places_total }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - if: ${{ inputs.stage == 'places' }}
-        run: pip install requests
-      - if: ${{ inputs.stage == 'places' }}
-        name: Build places inventory from previous place-id artifacts
+      - name: Build places inventory from previous place-id artifacts
+        id: build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/ci_prepare_places.py --out places.txt.gz
+        run: |
+          if [ "${{ inputs.stage }}" = "places" ]; then
+            pip install -q requests
+            python scripts/ci_prepare_places.py --out places.txt.gz
+            echo "places_total=$(gzip -dc places.txt.gz | wc -l | tr -d ' ')" >> "$GITHUB_OUTPUT"
+          else
+            echo "places_total=0" >> "$GITHUB_OUTPUT"
+          fi
       - if: ${{ inputs.stage == 'places' }}
         uses: actions/upload-artifact@v4
         with:
           name: ofn-places-inventory
           path: places.txt.gz
-          retention-days: 14
+          retention-days: 30
+
+  plan:
+    needs: [prepare_places]
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+      total_tasks: ${{ steps.plan.outputs.total_tasks }}
+      next_start: ${{ steps.plan.outputs.next_start }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          STAGE: ${{ inputs.stage }}
+          START_TASK: ${{ inputs.start_task }}
+          TASKS: ${{ inputs.task_count }}
+          CHUNK: ${{ inputs.chunk_size }}
+          PLACES_TOTAL: ${{ needs.prepare_places.outputs.places_total }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import gzip, json, math, os
+          stage = os.environ.get("STAGE", "villages")
+          start = int(float(os.environ.get("START_TASK") or 0))
+          tasks = max(1, min(256, int(float(os.environ.get("TASKS") or 1))))
+          chunk = max(1, int(float(os.environ.get("CHUNK") or 1)))
+          total_urls = 0
+          if stage == "places":
+              total_urls = int(float(os.environ.get("PLACES_TOTAL") or 0))
+          else:
+              path = ("inventories/village-details.txt.gz" if stage == "villages"
+                      else "inventories/place-listings.txt.gz")
+              with gzip.open(path, "rt", encoding="utf-8") as f:
+                  for line in f:
+                      if line.strip() and not line.startswith("#"):
+                          total_urls += 1
+          total_tasks = math.ceil(total_urls / chunk) if total_urls else 0
+          count = max(0, min(tasks, total_tasks - start))
+          matrix = list(range(start, start + count))
+          print(f"matrix={json.dumps(matrix, separators=(',', ':'))}")
+          print(f"count={count}")
+          print(f"total_tasks={total_tasks}")
+          print(f"next_start={start + count}")
+          print(f"total_urls={total_urls}", file=os.sys.stderr)
+          PY
 
   scrape:
     needs: [plan, prepare_places]
+    if: ${{ needs.plan.outputs.count != '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: ${{ inputs.max_parallel }}
       matrix:
-        idx: ${{ fromJSON(needs.plan.outputs.matrix) }}
+        task: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       STAGE: ${{ inputs.stage }}
-      TASK_IDX: ${{ matrix.idx }}
-      START_TASK: ${{ inputs.start_task }}
+      TASK_ID: ${{ matrix.task }}
       CHUNK: ${{ inputs.chunk_size }}
       RATE: ${{ inputs.rate }}
+      WORKERS: ${{ inputs.workers }}
       KEEP_RAW: ${{ inputs.keep_raw }}
+      ONEFIVENINE_ORIGIN_IP: ${{ vars.ONEFIVENINE_ORIGIN_IP || '96.125.173.141' }}
+      ONEFIVENINE_ORIGIN_HOST: www.onefivenine.com
     steps:
-      - name: Compute task id
-        run: echo "TASK_ID=$(( START_TASK + TASK_IDX ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -110,17 +164,18 @@ jobs:
       - name: Install
         run: |
           pip install -q -r requirements.txt
-      - name: Prepare proxies
+      - name: Prepare dirs and proxies
         env:
           PROXIES: ${{ secrets.ONEFIVENINE_PROXIES }}
         run: |
+          set -euo pipefail
+          mkdir -p work records raw upload
           printf '%s\n' "$PROXIES" > work/proxies_all.txt
           python scripts/ci_slice_proxies.py --proxies work/proxies_all.txt \
-            --job "$TASK_IDX" --jobs "${{ inputs.task_count }}" --out work/proxies.txt
+            --job "$TASK_ID" --jobs "${{ inputs.task_count }}" --out work/proxies.txt
       - name: Slice inventory
         run: |
           set -euo pipefail
-          mkdir -p work records raw
           case "$STAGE" in
             villages) INV=inventories/village-details.txt.gz ;;
             listings) INV=inventories/place-listings.txt.gz ;;
@@ -129,20 +184,20 @@ jobs:
           esac
           python ci_slice.py --inventory "$INV" --task "$TASK_ID" --chunk "$CHUNK" --out work/urls.txt
           if [ -s work/urls.txt ]; then echo "FOUND=1" >> "$GITHUB_ENV"; else echo "FOUND=0" >> "$GITHUB_ENV"; fi
-      - name: Fetch pages (continue on partial failures)
+      - name: Fetch pages
         if: env.FOUND == '1'
         continue-on-error: true
         run: |
           python collect_local.py --urls work/urls.txt --records work/pages.jsonl \
-            --raw-dir raw --proxies-file work/proxies.txt --workers 4 --rate "$RATE" \
-            --max-attempts 4 --cooldown 20
+            --raw-dir raw --proxies-file work/proxies.txt --workers "$WORKERS" \
+            --rate "$RATE" --max-attempts 5 --cooldown 5
       - name: Enrich village APIs
         if: env.FOUND == '1' && env.STAGE == 'villages'
         continue-on-error: true
         run: |
           python enrich_village.py --villages work/pages.jsonl --records work/apis.jsonl \
-            --raw-dir raw --proxies-file work/proxies.txt --workers 4 --rate "$RATE" \
-            --max-attempts 4 --cooldown 20
+            --raw-dir raw --proxies-file work/proxies.txt --workers "$WORKERS" \
+            --rate "$RATE" --max-attempts 5 --cooldown 5
       - name: Load + export Parquet
         if: env.FOUND == '1'
         continue-on-error: true
@@ -151,7 +206,7 @@ jobs:
           RECS=(--records work/pages.jsonl)
           if [ "$STAGE" = "villages" ] && [ -f work/apis.jsonl ]; then RECS+=(--records work/apis.jsonl); fi
           python load.py "${RECS[@]}" --db job.sqlite
-          python export_parquet.py --db-dir . --out parquet
+          python export_parquet.py --db job.sqlite --out parquet
       - name: Extract discovered placeIds
         if: env.FOUND == '1' && env.STAGE != 'places'
         continue-on-error: true
@@ -183,3 +238,40 @@ jobs:
           path: place_urls.txt
           retention-days: 90
           if-no-files-found: ignore
+
+  next:
+    needs: [plan, scrape]
+    if: ${{ always() && inputs.auto_continue && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Dispatch next batch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STAGE: ${{ inputs.stage }}
+          NEXT_START: ${{ needs.plan.outputs.next_start }}
+          TOTAL_TASKS: ${{ needs.plan.outputs.total_tasks }}
+          TASK_COUNT: ${{ inputs.task_count }}
+          CHUNK: ${{ inputs.chunk_size }}
+          RATE: ${{ inputs.rate }}
+          WORKERS: ${{ inputs.workers }}
+          MAX_PARALLEL: ${{ inputs.max_parallel }}
+          KEEP_RAW: ${{ inputs.keep_raw }}
+        run: |
+          set -euo pipefail
+          echo "next_start=$NEXT_START total_tasks=$TOTAL_TASKS"
+          if [ "${NEXT_START:-0}" -lt "${TOTAL_TASKS:-0}" ]; then
+            gh workflow run scrape.yml --repo "$GITHUB_REPOSITORY" \
+              -f stage="$STAGE" \
+              -f start_task="$NEXT_START" \
+              -f task_count="$TASK_COUNT" \
+              -f chunk_size="$CHUNK" \
+              -f rate="$RATE" \
+              -f workers="$WORKERS" \
+              -f max_parallel="$MAX_PARALLEL" \
+              -f keep_raw="$KEEP_RAW" \
+              -f auto_continue=true
+            echo "dispatched next batch from task $NEXT_START"
+          else
+            echo "no more tasks"
+          fi

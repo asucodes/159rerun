@@ -26,7 +26,7 @@ STRUCTURE_MARKERS = {
     "census_district": [r"District Population", r"sub districts"],
     "state_page": [r"List Of Districts in "],
     "district_page": [r"List Of Taluks in "],
-    "village_detail": [r"Village Name", r"LGD Code"],
+    "village_detail": [r"Village Name"],
     "place_listing": [r"\bKM\s+distance"],
     "place_detail": [r"Post Review"],
     "rail_station": [r"Railway Station", r"Time table"],
