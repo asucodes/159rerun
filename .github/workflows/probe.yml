@@ -8,28 +8,42 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Probe HTTP stacks
+      - name: Probe TLS
         run: |
           echo "runner IP: $(curl -s --max-time 10 https://api.ipify.org)"
           U=https://www.onefivenine.com/india/villages/Kanpur-Dehat/Malasa/Warishpur
-          curl -sS -o /dev/null -w "curl http2 s1d: %{http_code} %{time_total}s %{size_download}B\n" --max-time 20 -A 's1d-labs scraper (https://github.com/s1d-labs)' "$U" || true
-          curl --http1.1 -sS -o /dev/null -w "curl http1.1 s1d: %{http_code} %{time_total}s %{size_download}B\n" --max-time 20 -A 's1d-labs scraper (https://github.com/s1d-labs)' "$U" || true
-          curl --http1.1 -sS -o /dev/null -w "curl http1.1 browser: %{http_code} %{time_total}s %{size_download}B\n" --max-time 20 -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36' "$U" || true
-          pip install -q requests curl_cffi
+          for i in 1 2 3; do curl --tls-max 1.2 -sS -o /dev/null -w "curl tls<=1.2 $i: %{http_code} %{time_total}s %{size_download}B\n" --max-time 20 -A 's1d-labs scraper (https://github.com/s1d-labs)' "$U"; done
+          pip install -q requests
           python - <<'PY'
-          import requests
+          import ssl, requests
+          from requests.adapters import HTTPAdapter
           u="https://www.onefivenine.com/india/villages/Kanpur-Dehat/Malasa/Warishpur"
-          for ua in ["s1d-labs scraper (https://github.com/s1d-labs)", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36"]:
-              try:
-                  r=requests.get(u, headers={"User-Agent": ua}, timeout=20)
-                  print("requests", r.status_code, len(r.content), ua[:20])
-              except Exception as e:
-                  print("requests err", e)
+          ctx=ssl.create_default_context()
+          ctx.maximum_version=ssl.TLSVersion.TLSv1_2
+          s=requests.Session()
+          s.mount("https://", HTTPAdapter())
+          # attach ssl context via poolmanager kwargs trick
+          from requests.adapters import HTTPAdapter as A
+          class TLS12(A):
+              def init_poolmanager(self, *a, **kw):
+                  kw["ssl_context"]=ctx
+                  return super().init_poolmanager(*a, **kw)
+          s2=requests.Session(); s2.mount("https://", TLS12())
+          h={"User-Agent":"s1d-labs scraper (https://github.com/s1d-labs)"}
+          for i in range(3):
+              r=s2.get(u, headers=h, timeout=20)
+              print("requests tls1.2", i, r.status_code, len(r.content))
+          import urllib.request
+          for i in range(2):
+              req=urllib.request.Request(u, headers=h)
+              r=urllib.request.urlopen(req, timeout=20)
+              print("urllib", i, r.status, len(r.read()))
           try:
               from curl_cffi import requests as cr
-              for imp in ["chrome", "chrome124", "safari17_0"]:
-                  r=cr.get(u, impersonate=imp, timeout=20)
-                  print("curl_cffi", imp, r.status_code, len(r.content))
+              for imp in ["chrome", "chrome124"]:
+                  for i in range(2):
+                      r=cr.get(u, headers=h, impersonate=imp, timeout=20)
+                      print("curl_cffi", imp, i, r.status_code, len(r.content))
           except Exception as e:
               print("curl_cffi err", e)
           PY
