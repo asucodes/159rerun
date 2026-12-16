@@ -41,10 +41,6 @@ on:
         description: "In-flight workers per runner job"
         type: number
         default: 4
-      max_parallel:
-        description: "Concurrent jobs (max 40 on GitHub Pro)"
-        type: number
-        default: 40
       keep_raw:
         description: "Upload raw gz archive in artifacts"
         type: boolean
@@ -144,7 +140,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: ${{ inputs.max_parallel }}
+      max-parallel: 40
       matrix:
         task: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
@@ -260,7 +256,6 @@ jobs:
           CHUNK: ${{ inputs.chunk_size }}
           RATE: ${{ inputs.rate }}
           WORKERS: ${{ inputs.workers }}
-          MAX_PARALLEL: ${{ inputs.max_parallel }}
           KEEP_RAW: ${{ inputs.keep_raw }}
         run: |
           set -euo pipefail
@@ -273,7 +268,6 @@ jobs:
               -f chunk_size="$CHUNK" \
               -f rate="$RATE" \
               -f workers="$WORKERS" \
-              -f max_parallel="$MAX_PARALLEL" \
               -f keep_raw="$KEEP_RAW" \
               -f auto_continue=true
             echo "dispatched next batch from task $NEXT_START"
