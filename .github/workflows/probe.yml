@@ -3,49 +3,17 @@ on: workflow_dispatch
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install
-        run: |
-          pip install -q playwright requests
-          playwright install --with-deps chromium
-      - name: Browser challenge test
+      - name: Probe origin
         run: |
           echo "runner IP: $(curl -s --max-time 10 https://api.ipify.org)"
-          python - <<'PY'
-          from playwright.sync_api import sync_playwright
-          import requests, time
-          U="https://www.onefivenine.com/india/villages/Kanpur-Dehat/Akbarpur/Aghoo-Kamalpur"
-          with sync_playwright() as p:
-              b=p.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled","--no-sandbox"])
-              ctx=b.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", viewport={"width":1366,"height":900}, locale="en-IN")
-              ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>undefined});")
-              page=ctx.new_page()
-              try:
-                  r=page.goto(U, timeout=60000, wait_until="domcontentloaded")
-                  print("goto status", r.status if r else None, "title", page.title()[:120])
-              except Exception as e:
-                  print("goto err", e)
-              for i in range(6):
-                  time.sleep(3)
-                  try:
-                      txt=page.content()
-                      print("t", i, "title", page.title()[:80], "len", len(txt), "VillageName", "Village Name" in txt, "JustAMoment", "Just a moment" in txt)
-                      if "Village Name" in txt: break
-                  except Exception as e:
-                      print("err", e)
-              cookies=ctx.cookies()
-              print("cookies", [(c["name"], c["domain"], c.get("httpOnly")) for c in cookies])
-              s=requests.Session()
-              s.headers.update({"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"})
-              for c in cookies:
-                  s.cookies.set(c["name"], c["value"], domain=c["domain"])
-              for i in range(3):
-                  r=s.get(U, timeout=20)
-                  t2=s.get("https://www.onefivenine.com/india/villages/Kanpur-Dehat/Malasa/Warishpur", timeout=20)
-                  print("requests with cookie", i, r.status_code, len(r.content), t2.status_code, len(t2.content))
-              b.close()
-          PY
+          IP=96.125.173.141
+          U="http://$IP/india/villages/Kanpur-Dehat/Malasa/Warishpur"
+          for i in 1 2 3; do curl -sS --max-time 20 -H 'Host: www.onefivenine.com' -o /tmp/o.html -w "origin http $i: %{http_code} %{time_total}s %{size_download}B\n" "$U" || true; done
+          grep -o '<title>[^<]*</title>' /tmp/o.html | head -1 || true
+          grep -o 'Village Name\|LGD Code' /tmp/o.html | sort | uniq -c || true
+          curl -sS --max-time 20 -H 'Host: www.onefivenine.com' -o /tmp/api.txt -w "origin api: %{http_code} %{time_total}s %{size_download}B\n" "http://$IP/place.dont?method=nearByPlacesByPlace&villageId=2631903" || true
+          head -c 200 /tmp/api.txt; echo
+          curl -sS --max-time 20 --resolve www.onefivenine.com:443:$IP -o /tmp/o2.html -w "origin https resolve: %{http_code} %{time_total}s %{size_download}B\n" "https://www.onefivenine.com/india/villages/Kanpur-Dehat/Malasa/Warishpur" || true
+          head -c 150 /tmp/o2.html; echo
