@@ -110,6 +110,13 @@ jobs:
       - name: Install
         run: |
           pip install -q -r requirements.txt
+      - name: Prepare proxies
+        env:
+          PROXIES: ${{ secrets.ONEFIVENINE_PROXIES }}
+        run: |
+          printf '%s\n' "$PROXIES" > work/proxies_all.txt
+          python scripts/ci_slice_proxies.py --proxies work/proxies_all.txt \
+            --job "$TASK_IDX" --jobs "${{ inputs.task_count }}" --out work/proxies.txt
       - name: Slice inventory
         run: |
           set -euo pipefail
@@ -127,13 +134,15 @@ jobs:
         continue-on-error: true
         run: |
           python collect_local.py --urls work/urls.txt --records work/pages.jsonl \
-            --raw-dir raw --workers 4 --rate "$RATE" --max-attempts 5 --cooldown 30
+            --raw-dir raw --proxies-file work/proxies.txt --workers 4 --rate "$RATE" \
+            --max-attempts 4 --cooldown 20
       - name: Enrich village APIs
         if: env.FOUND == '1' && env.STAGE == 'villages'
         continue-on-error: true
         run: |
           python enrich_village.py --villages work/pages.jsonl --records work/apis.jsonl \
-            --raw-dir raw --workers 4 --rate "$RATE" --max-attempts 5 --cooldown 30
+            --raw-dir raw --proxies-file work/proxies.txt --workers 4 --rate "$RATE" \
+            --max-attempts 4 --cooldown 20
       - name: Load + export Parquet
         if: env.FOUND == '1'
         continue-on-error: true
