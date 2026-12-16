@@ -1,0 +1,35 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe HTTP stacks
+        run: |
+          echo "runner IP: $(curl -s --max-time 10 https://api.ipify.org)"
+          U=https://www.onefivenine.com/india/villages/Kanpur-Dehat/Malasa/Warishpur
+          curl -sS -o /dev/null -w "curl http2 s1d: %{http_code} %{time_total}s %{size_download}B\n" --max-time 20 -A 's1d-labs scraper (https://github.com/s1d-labs)' "$U" || true
+          curl --http1.1 -sS -o /dev/null -w "curl http1.1 s1d: %{http_code} %{time_total}s %{size_download}B\n" --max-time 20 -A 's1d-labs scraper (https://github.com/s1d-labs)' "$U" || true
+          curl --http1.1 -sS -o /dev/null -w "curl http1.1 browser: %{http_code} %{time_total}s %{size_download}B\n" --max-time 20 -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36' "$U" || true
+          pip install -q requests curl_cffi
+          python - <<'PY'
+          import requests
+          u="https://www.onefivenine.com/india/villages/Kanpur-Dehat/Malasa/Warishpur"
+          for ua in ["s1d-labs scraper (https://github.com/s1d-labs)", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36"]:
+              try:
+                  r=requests.get(u, headers={"User-Agent": ua}, timeout=20)
+                  print("requests", r.status_code, len(r.content), ua[:20])
+              except Exception as e:
+                  print("requests err", e)
+          try:
+              from curl_cffi import requests as cr
+              for imp in ["chrome", "chrome124", "safari17_0"]:
+                  r=cr.get(u, impersonate=imp, timeout=20)
+                  print("curl_cffi", imp, r.status_code, len(r.content))
+          except Exception as e:
+              print("curl_cffi err", e)
+          PY
