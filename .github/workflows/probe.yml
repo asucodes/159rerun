@@ -3,47 +3,49 @@ on: workflow_dispatch
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Probe TLS
+      - name: Install
+        run: |
+          pip install -q playwright requests
+          playwright install --with-deps chromium
+      - name: Browser challenge test
         run: |
           echo "runner IP: $(curl -s --max-time 10 https://api.ipify.org)"
-          U=https://www.onefivenine.com/india/villages/Kanpur-Dehat/Malasa/Warishpur
-          for i in 1 2 3; do curl --tls-max 1.2 -sS -o /dev/null -w "curl tls<=1.2 $i: %{http_code} %{time_total}s %{size_download}B\n" --max-time 20 -A 's1d-labs scraper (https://github.com/s1d-labs)' "$U"; done
-          pip install -q requests
           python - <<'PY'
-          import ssl, requests
-          from requests.adapters import HTTPAdapter
-          u="https://www.onefivenine.com/india/villages/Kanpur-Dehat/Malasa/Warishpur"
-          ctx=ssl.create_default_context()
-          ctx.maximum_version=ssl.TLSVersion.TLSv1_2
-          s=requests.Session()
-          s.mount("https://", HTTPAdapter())
-          # attach ssl context via poolmanager kwargs trick
-          from requests.adapters import HTTPAdapter as A
-          class TLS12(A):
-              def init_poolmanager(self, *a, **kw):
-                  kw["ssl_context"]=ctx
-                  return super().init_poolmanager(*a, **kw)
-          s2=requests.Session(); s2.mount("https://", TLS12())
-          h={"User-Agent":"s1d-labs scraper (https://github.com/s1d-labs)"}
-          for i in range(3):
-              r=s2.get(u, headers=h, timeout=20)
-              print("requests tls1.2", i, r.status_code, len(r.content))
-          import urllib.request
-          for i in range(2):
-              req=urllib.request.Request(u, headers=h)
-              r=urllib.request.urlopen(req, timeout=20)
-              print("urllib", i, r.status, len(r.read()))
-          try:
-              from curl_cffi import requests as cr
-              for imp in ["chrome", "chrome124"]:
-                  for i in range(2):
-                      r=cr.get(u, headers=h, impersonate=imp, timeout=20)
-                      print("curl_cffi", imp, i, r.status_code, len(r.content))
-          except Exception as e:
-              print("curl_cffi err", e)
+          from playwright.sync_api import sync_playwright
+          import requests, time
+          U="https://www.onefivenine.com/india/villages/Kanpur-Dehat/Akbarpur/Aghoo-Kamalpur"
+          with sync_playwright() as p:
+              b=p.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled","--no-sandbox"])
+              ctx=b.new_context(user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", viewport={"width":1366,"height":900}, locale="en-IN")
+              ctx.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>undefined});")
+              page=ctx.new_page()
+              try:
+                  r=page.goto(U, timeout=60000, wait_until="domcontentloaded")
+                  print("goto status", r.status if r else None, "title", page.title()[:120])
+              except Exception as e:
+                  print("goto err", e)
+              for i in range(6):
+                  time.sleep(3)
+                  try:
+                      txt=page.content()
+                      print("t", i, "title", page.title()[:80], "len", len(txt), "VillageName", "Village Name" in txt, "JustAMoment", "Just a moment" in txt)
+                      if "Village Name" in txt: break
+                  except Exception as e:
+                      print("err", e)
+              cookies=ctx.cookies()
+              print("cookies", [(c["name"], c["domain"], c.get("httpOnly")) for c in cookies])
+              s=requests.Session()
+              s.headers.update({"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"})
+              for c in cookies:
+                  s.cookies.set(c["name"], c["value"], domain=c["domain"])
+              for i in range(3):
+                  r=s.get(U, timeout=20)
+                  t2=s.get("https://www.onefivenine.com/india/villages/Kanpur-Dehat/Malasa/Warishpur", timeout=20)
+                  print("requests with cookie", i, r.status_code, len(r.content), t2.status_code, len(t2.content))
+              b.close()
           PY
