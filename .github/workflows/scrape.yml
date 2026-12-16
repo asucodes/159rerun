@@ -90,11 +90,14 @@ jobs:
         idx: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       STAGE: ${{ inputs.stage }}
-      TASK_ID: ${{ inputs.start_task + matrix.idx }}
+      TASK_IDX: ${{ matrix.idx }}
+      START_TASK: ${{ inputs.start_task }}
       CHUNK: ${{ inputs.chunk_size }}
       RATE: ${{ inputs.rate }}
       KEEP_RAW: ${{ inputs.keep_raw }}
     steps:
+      - name: Compute task id
+        run: echo "TASK_ID=$(( START_TASK + TASK_IDX ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
