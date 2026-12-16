@@ -1,0 +1,14 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        run: |
+          echo "runner IP: $(curl -s --max-time 10 https://api.ipify.org)"
+          curl -sS -o /tmp/out.html -w "HTTP %{http_code} time=%{time_total}s size=%{size_download} remote=%{remote_ip}\n" --max-time 20 -A 's1d-labs scraper (https://github.com/s1d-labs)' https://www.onefivenine.com/india/villages/Gaya/Belaganj/Alalpur || true
+          head -c 300 /tmp/out.html; echo
+          echo "--- with browser UA ---"
+          curl -sS -o /tmp/out2.html -w "HTTP %{http_code} time=%{time_total}s size=%{size_download}\n" --max-time 20 -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36' https://www.onefivenine.com/india/villages/Gaya/Belaganj/Alalpur || true
+          head -c 300 /tmp/out2.html; echo
