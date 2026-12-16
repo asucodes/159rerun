@@ -1,0 +1,354 @@
+
+
+
+
+
+
+
+
+
+<script>
+var ofnPanels = (function () {
+    // One initial read per panel. A user refresh supersedes any pending read.
+    var reads = {};
+
+    function cancel(id) {
+        var read = reads[id];
+        if (!read) return;
+        delete reads[id];
+        if (read.observer) read.observer.disconnect();
+        if (read.xhr) read.xhr.abort();
+    }
+
+    function load(id, url, immediate) {
+        var node = document.getElementById(id);
+        if (!node) return;
+        if (immediate) cancel(id);
+        if (reads[id]) return;
+        var read = reads[id] = {};
+
+        function fetchPanel() {
+            if (reads[id] !== read || read.started) return;
+            read.started = true;
+            if (read.observer) read.observer.disconnect();
+            var xhr = read.xhr = GetXmlHttpObject();
+            if (!xhr) {
+                delete reads[id];
+                return;
+            }
+            xhr.open("POST", url, true);
+            xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+            xhr.timeout = 20000;
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4 || reads[id] !== read) return;
+                read.xhr = null;
+                var html = xhr.responseText;
+                if (xhr.status !== 200 || html.indexOf('<div id="' + id + '"') < 0 ||
+                        html.indexOf('</div><!--' + id + '-->') < 0) {
+                    delete reads[id]; // Allow a later attempt.
+                    return;
+                }
+                applyRetrievedMarkup(html, id);
+            };
+            xhr.send("");
+        }
+
+        if (immediate || !window.IntersectionObserver) {
+            fetchPanel();
+        } else {
+            read.observer = new IntersectionObserver(function (entries) {
+                if (entries.some(function (entry) { return entry.isIntersecting; })) fetchPanel();
+            }, {rootMargin: "200px 0px"});
+            read.observer.observe(node);
+        }
+    }
+
+    return {load: load, cancel: cancel};
+})();
+</script>
+
+
+<script type="text/javascript" src="/web/js/ajax.js"></script>
+<script type="text/javascript">
+    
+// The school and college tabs already call loadReviews when opened.
+document.addEventListener("DOMContentLoaded", function () {
+    if (!document.getElementById("schoolReviewTD")) loadReviews();
+});
+
+function openPostReview(){
+if(validateReviewLogin()==false)return;
+
+
+
+document.getElementById("postReviewTD").style.display=''
+document.getElementById("postReviewlinkTD").style.display='none'
+
+
+
+}
+
+function openPostReviewWithOutWarning(){
+//if(validateReviewLogin()==false)return;
+
+
+
+document.getElementById("postReviewTD").style.display=''
+document.getElementById("postReviewlinkTD").style.display='none'
+
+
+
+}
+
+
+
+function loadReviews(){
+    var tab = document.getElementById("schoolReviewTD");
+    if (tab && tab.style.display === "none") return;
+
+var ajaxUrl='/review.dont?method=loadReviews&productId=&productType=';
+
+
+ofnPanels.load("reviewId", ajaxUrl, false);
+
+}
+
+
+
+function updateReview(){
+//alert("lll")
+// do ajax call to get Cooments
+
+ //var myIFrame = document.getElementById("rte1");  
+     // var content =document.getElementById('rtecontent').contentWindow.document.body.innerHTML; 
+    var content =document.getElementById('articText').value; 
+    
+    if(content=='' ||content=='Write review') {
+        alert("Write review"); 
+        return false;
+    }
+    document.reviewForm.review.value=content;
+      
+     
+ 
+
+var prodId='';
+
+if(prodId==null||trim(prodId)==''){
+alert("Some Thing went wrong.we are unable to add your Review as School/College.. is Missing .You can refersh/revisit the Page and add Review again.");
+alert("please Click on Report bug and let us know how to reproduce this problem.it will hep us a lot in fixing this issue permanently");
+
+}
+
+var ajaxUrl='/review.dont?method=insertReview&productId='+prodId+'&productType=&userId='
+
+//alert(document.reviewForm.review.value)
+var review=document.reviewForm.review.value
+var overAllRating='' ;
+
+try{
+for(var i=0;i<4;i++){
+if (document.reviewForm.overAllRating[i].checked){
+      {
+       overAllRating = document.reviewForm.overAllRating[i].value;
+      }
+   }
+   }
+   
+}catch(e){
+}
+   
+
+      var validatereview = replaceEditorHtmlforValidate(review)
+       validatereview = trim(validatereview)
+      
+ //     alert(validatereview)
+    if(trim(validatereview)==''){
+      alert("please write Review" ) 
+      return;
+      }
+      
+      
+    if(overAllRating==''){
+      alert("please Select any of Over All Rating" ) 
+      return;
+      }
+      
+   
+   //alert(overAllRating)
+   if(overAllRating==""){
+   overAllRating=-1;
+   }
+
+review=decodeEditorHtml(review);
+review="."+review;
+ajaxUrl=ajaxUrl+"&overAllRating="+overAllRating+"&review="+review;
+
+//var out= callAjax(ajaxUrl)
+ofnPanels.cancel("reviewId");
+retrieveURL(ajaxUrl,"","reviewId");
+//document.getElementById("divReviews").innerHTML=out;
+
+//divComments
+document.getElementById("postReviewTD").style.display='none'
+
+    return true;
+}
+
+
+
+</script>
+
+
+
+<table align="left" width="100%" >
+<tr>
+
+<td width="20%">
+</td>
+<td>
+
+
+<table align="left" width="100%" >
+<tr>
+<td  id="postReviewlinkTD"  style="display:none">
+<a href="javaScript:openPostReview();"  class="bluelinkssb"><h3> Post Review</h3> </a> 
+ </td>
+   </tr>
+</table>
+</td>
+</tr>
+
+<tr>
+<td width="20%">
+</td>
+<td>
+
+
+<table  id="postReviewTD"  width="100%"  style="display:" >
+
+
+<form action="" name="reviewForm">
+<tr>
+<td >
+____________________________________
+</td>
+</tr>
+
+
+<tr>
+<td>
+<strong>Over All Rating </strong>
+<input type="radio" name="overAllRating" value="1">Poor&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<input type="radio" name="overAllRating" value="2">Fair&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<input type="radio" name="overAllRating" value="3">Good&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<input type="radio" name="overAllRating" value="4">Very Good&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<input type="radio" name="overAllRating" value="5">Excellent&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<br>
+</td>
+</tr>
+
+
+<tr>
+<td >
+
+     <!-- include file="/web/jsp/RichText/rtesmall.jsp"%>  -->   
+
+    <br>
+    <textarea id="articText" name="articText" style="width: 90%; height: 120px;" cols="10" onkeyup="autoresize(this)"  
+     onfocus="if(this.value==this.defaultValue)this.value='';"
+              onblur="if(this.value=='')this.value=this.defaultValue";>Write review</textarea>    
+<input type="hidden" name="review" />
+
+
+
+<input type='button' name='Post' id='Post' value ='Post' onclick="updateReview();" >
+</td>
+</tr>
+
+
+
+
+</form>
+
+</table>
+
+
+</td>
+</tr>
+
+
+<tr>
+<td width="20%">
+</td>
+<td>
+
+<div id="reviewId"> 
+
+
+<table  width="100%"   >
+<tr>
+<td width="60%" >
+<b>Review</b>
+</td>
+<td width="20%">
+
+<b>Rating</b>
+
+</td>
+<td width="20%">
+<b>Reviewd By</b>
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+ 
+
+</td>
+
+<td>
+
+
+Poor
+
+
+
+
+
+</td>
+
+
+<td>
+
+<a href="/loginRegister.dont?method=viewProfilePublic&userId=4737565776">
+ guest  
+</a>
+
+
+ </td>
+ 
+</tr>
+
+
+
+
+
+
+</table>
+
+
+</div><!--reviewId-->
+
+</td>
+</tr>
+
+
+</table>
+
+
+
+
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6af5c6b8c3b09fe',t:'MTc5NzQ0MTY1MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6af5c6b8c3b09fe',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>

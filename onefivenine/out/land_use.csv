@@ -1,0 +1,1480 @@
+village_id,kind,hectares
+1,Forest area,53.12
+1,Non-Agricultural area,8.29
+1,Total Water fall area,0.0
+1,Total area,32.7
+2,Forest area,14.87
+2,Total Water fall area,0.0
+2,Total area,116.19
+2,Total irrigated area,75.39
+3,Forest area,3.51
+3,Non-Agricultural area,64.04
+3,Total Water fall area,0.0
+3,Total area,50.97
+4,Forest area,37.76
+4,Non-Agricultural area,13.61
+4,Total Water fall area,0.0
+4,Total area,139.24
+5,Forest area,56.61
+5,Non-Agricultural area,8.89
+5,Total Water fall area,0.0
+5,Total area,105.66
+5,Total irrigated area,34.32
+6,Forest area,60.83
+6,Non-Agricultural area,5.88
+6,Total Water fall area,0.0
+6,Total area,226.08
+7,Forest area,91.94
+7,Non-Agricultural area,88.62
+7,Total Water fall area,0.0
+7,Total area,168.66
+8,Forest area,47.63
+8,Non-Agricultural area,1.15
+8,Total Water fall area,0.0
+8,Total area,145.12
+9,Forest area,24.69
+9,Non-Agricultural area,30.86
+9,Total Water fall area,0.0
+9,Total area,145.62
+9,Total irrigated area,14.22
+10,Forest area,37.37
+10,Non-Agricultural area,55.99
+10,Total Water fall area,0.0
+10,Total area,72.02
+11,Forest area,30.4
+11,Non-Agricultural area,18.01
+11,Total Water fall area,0.0
+11,Total area,56.08
+11,Total irrigated area,35.5
+12,Forest area,38.0
+12,Non-Agricultural area,7.05
+12,Total Water fall area,0.0
+12,Total area,56.68
+12,Total irrigated area,22.42
+13,Forest area,9.2
+13,Non-Agricultural area,3.1
+13,Total Water fall area,0.0
+13,Total area,85.5
+14,Forest area,57.64
+14,Total Water fall area,0.0
+14,Total area,125.12
+15,Forest area,38.11
+15,Total Water fall area,0.0
+15,Total area,148.45
+16,Forest area,30.36
+16,Non-Agricultural area,10.22
+16,Total Water fall area,0.0
+16,Total area,132.92
+17,Forest area,0.06
+17,Non-Agricultural area,6.46
+17,Total Water fall area,0.0
+17,Total area,72.36
+18,Forest area,58.86
+18,Non-Agricultural area,3.12
+18,Total Water fall area,0.0
+18,Total area,76.18
+18,Total irrigated area,23.31
+19,Forest area,0.88
+19,Non-Agricultural area,4.7
+19,Total Water fall area,0.0
+19,Total area,91.4
+20,Forest area,72.31
+20,Non-Agricultural area,14.8
+20,Total Water fall area,0.0
+20,Total area,145.6
+20,Total irrigated area,21.0
+21,Forest area,62.57
+21,Non-Agricultural area,7.27
+21,Total Water fall area,0.0
+21,Total area,83.57
+22,Forest area,25.9
+22,Non-Agricultural area,5.64
+22,Total Water fall area,0.0
+22,Total area,79.21
+22,Total irrigated area,77.57
+23,Forest area,33.14
+23,Non-Agricultural area,19.12
+23,Total Water fall area,0.0
+23,Total area,306.47
+24,Forest area,10.96
+24,Non-Agricultural area,62.38
+24,Total Water fall area,0.0
+24,Total area,67.02
+24,Total irrigated area,12.12
+25,Forest area,6.53
+25,Non-Agricultural area,1.54
+25,Total Water fall area,0.0
+25,Total area,43.04
+25,Total irrigated area,9.46
+26,Forest area,39.33
+26,Non-Agricultural area,57.33
+26,Total Water fall area,0.0
+26,Total area,89.3
+27,Forest area,45.95
+27,Non-Agricultural area,3.2
+27,Total Water fall area,0.0
+27,Total area,127.63
+28,Forest area,25.3
+28,Total Water fall area,0.0
+28,Total area,78.98
+29,Forest area,5.29
+29,Total Water fall area,0.0
+29,Total area,65.39
+30,Forest area,8.71
+30,Non-Agricultural area,12.86
+30,Total Water fall area,0.0
+30,Total area,90.1
+30,Total irrigated area,7.0
+31,Forest area,167.85
+31,Non-Agricultural area,2.11
+31,Total Water fall area,0.0
+31,Total area,112.12
+31,Total irrigated area,1.13
+32,Forest area,29.38
+32,Non-Agricultural area,3.61
+32,Total Water fall area,0.0
+32,Total area,105.81
+33,Forest area,5.9
+33,Total Water fall area,0.0
+33,Total area,110.75
+34,Forest area,42.41
+34,Total Water fall area,0.0
+34,Total area,82.11
+35,Forest area,124.66
+35,Non-Agricultural area,31.68
+35,Total Water fall area,0.0
+35,Total area,124.85
+36,Forest area,14.5
+36,Non-Agricultural area,0.92
+36,Total Water fall area,0.0
+36,Total area,32.6
+36,Total irrigated area,10.3
+37,Forest area,97.32
+37,Non-Agricultural area,21.88
+37,Total Water fall area,0.0
+37,Total area,144.16
+37,Total irrigated area,20.01
+38,Forest area,0.5
+38,Non-Agricultural area,3.08
+38,Total Water fall area,0.0
+38,Total area,4.73
+39,Forest area,42.85
+39,Non-Agricultural area,1.25
+39,Total Water fall area,0.0
+39,Total area,78.45
+40,Forest area,57.33
+40,Non-Agricultural area,7.7
+40,Total Water fall area,0.0
+40,Total area,64.74
+40,Total irrigated area,6.82
+41,Forest area,12.59
+41,Non-Agricultural area,4.99
+41,Total Water fall area,0.0
+41,Total area,62.88
+41,Total irrigated area,6.89
+42,Forest area,51.23
+42,Non-Agricultural area,9.25
+42,Total Water fall area,0.0
+42,Total area,27.16
+42,Total irrigated area,23.92
+43,Forest area,23.48
+43,Non-Agricultural area,2.94
+43,Total Water fall area,0.0
+43,Total area,85.12
+44,Forest area,64.8
+44,Total Water fall area,0.0
+44,Total area,143.4
+45,Forest area,26.25
+45,Non-Agricultural area,24.01
+45,Total Water fall area,0.0
+45,Total area,126.34
+46,Forest area,5.22
+46,Non-Agricultural area,5.37
+46,Total Water fall area,0.0
+46,Total area,50.95
+46,Total irrigated area,3.0
+47,Forest area,9.2
+47,Non-Agricultural area,22.72
+47,Total Water fall area,0.0
+47,Total area,88.22
+48,Forest area,28.08
+48,Non-Agricultural area,58.44
+48,Total Water fall area,0.0
+48,Total area,118.13
+49,Forest area,18.5
+49,Non-Agricultural area,2.5
+49,Total Water fall area,0.0
+49,Total area,70.5
+49,Total irrigated area,3.0
+50,Forest area,42.65
+50,Non-Agricultural area,11.89
+50,Total Water fall area,0.0
+50,Total area,36.36
+50,Total irrigated area,5.3
+51,Forest area,20.0
+51,Non-Agricultural area,4.28
+51,Total Water fall area,0.0
+51,Total area,84.67
+51,Total irrigated area,54.75
+52,Forest area,42.49
+52,Non-Agricultural area,2.61
+52,Total Water fall area,0.0
+52,Total area,99.21
+53,Forest area,71.28
+53,Total Water fall area,0.0
+53,Total area,107.9
+54,Forest area,10.3
+54,Non-Agricultural area,3.54
+54,Total Water fall area,0.0
+54,Total area,85.07
+55,Forest area,5.16
+55,Total Water fall area,0.0
+55,Total area,53.88
+56,Forest area,19.97
+56,Non-Agricultural area,59.2
+56,Total Water fall area,0.0
+56,Total area,65.17
+57,Forest area,6.48
+57,Non-Agricultural area,8.33
+57,Total Water fall area,0.0
+57,Total area,55.47
+57,Total irrigated area,52.6
+58,Forest area,30.39
+58,Non-Agricultural area,3.18
+58,Total Water fall area,0.0
+58,Total area,47.77
+59,Forest area,1.33
+59,Total Water fall area,0.0
+59,Total area,80.51
+60,Forest area,68.8
+60,Non-Agricultural area,115.99
+60,Total Water fall area,0.0
+60,Total area,91.13
+61,Forest area,30.4
+61,Total Water fall area,0.0
+61,Total area,94.94
+62,Forest area,0.98
+62,Non-Agricultural area,1.01
+62,Total Water fall area,0.0
+62,Total area,58.5
+63,Non-Agricultural area,0.92
+63,Total area,35.16
+63,Total irrigated area,12.16
+64,Forest area,85.38
+64,Total Water fall area,0.0
+64,Total area,87.03
+65,Forest area,17.1
+65,Non-Agricultural area,6.22
+65,Total Water fall area,0.0
+65,Total area,74.46
+66,Forest area,24.27
+66,Total Water fall area,0.0
+66,Total area,54.95
+67,Forest area,22.36
+67,Non-Agricultural area,0.82
+67,Total Water fall area,0.0
+67,Total area,39.76
+68,Forest area,114.08
+68,Non-Agricultural area,2.95
+68,Total Water fall area,0.0
+68,Total area,80.47
+69,Forest area,83.19
+69,Non-Agricultural area,152.22
+69,Total Water fall area,0.0
+69,Total area,98.65
+69,Total irrigated area,9.5
+70,Forest area,1.53
+70,Non-Agricultural area,3.92
+70,Total Water fall area,0.0
+70,Total area,79.14
+71,Forest area,36.44
+71,Non-Agricultural area,27.83
+71,Total Water fall area,0.0
+71,Total area,91.05
+72,Forest area,1.0
+72,Non-Agricultural area,25.5
+72,Total Water fall area,0.0
+72,Total area,40.46
+73,Forest area,19.4
+73,Non-Agricultural area,4.81
+73,Total Water fall area,0.0
+73,Total area,77.3
+73,Total irrigated area,12.0
+74,Forest area,48.97
+74,Total Water fall area,0.0
+74,Total area,74.33
+75,Forest area,13.35
+75,Non-Agricultural area,10.5
+75,Total Water fall area,0.0
+75,Total area,56.5
+76,Forest area,18.71
+76,Non-Agricultural area,2.01
+76,Total Water fall area,0.0
+76,Total area,61.6
+77,Non-Agricultural area,2.14
+77,Total area,53.09
+78,Forest area,32.91
+78,Total Water fall area,0.0
+78,Total area,54.18
+79,Forest area,103.72
+79,Non-Agricultural area,4.21
+79,Total Water fall area,0.0
+79,Total area,89.81
+80,Forest area,60.54
+80,Non-Agricultural area,7.09
+80,Total Water fall area,0.0
+80,Total area,56.41
+81,Forest area,65.13
+81,Total Water fall area,0.0
+81,Total area,73.54
+82,Forest area,48.2
+82,Non-Agricultural area,5.5
+82,Total Water fall area,0.0
+82,Total area,95.3
+83,Forest area,12.41
+83,Total Water fall area,0.0
+83,Total area,55.89
+83,Total irrigated area,1.74
+84,Forest area,82.25
+84,Total Water fall area,0.0
+84,Total area,92.44
+85,Forest area,29.83
+85,Non-Agricultural area,0.51
+85,Total Water fall area,0.0
+85,Total area,74.98
+86,Forest area,77.22
+86,Non-Agricultural area,9.29
+86,Total Water fall area,0.0
+86,Total area,63.22
+87,Forest area,18.13
+87,Non-Agricultural area,3.48
+87,Total Water fall area,0.0
+87,Total area,42.66
+88,Non-Agricultural area,2.58
+88,Total area,35.64
+89,Forest area,40.0
+89,Non-Agricultural area,3.41
+89,Total Water fall area,0.0
+89,Total area,75.15
+90,Forest area,20.3
+90,Non-Agricultural area,8.83
+90,Total Water fall area,0.0
+90,Total area,36.45
+90,Total irrigated area,4.32
+91,Forest area,18.43
+91,Non-Agricultural area,8.55
+91,Total Water fall area,0.0
+91,Total area,46.36
+92,Forest area,167.21
+92,Total Water fall area,0.0
+92,Total area,85.7
+93,Forest area,10.38
+93,Non-Agricultural area,0.41
+93,Total Water fall area,0.0
+93,Total area,43.04
+94,Forest area,13.0
+94,Non-Agricultural area,9.33
+94,Total Water fall area,0.0
+94,Total area,67.15
+95,Forest area,1.36
+95,Total Water fall area,0.0
+95,Total area,34.39
+96,Forest area,10.57
+96,Non-Agricultural area,67.37
+96,Total Water fall area,0.0
+96,Total area,107.72
+97,Forest area,40.8
+97,Non-Agricultural area,11.66
+97,Total Water fall area,0.0
+97,Total area,21.66
+98,Forest area,0.18
+98,Non-Agricultural area,22.67
+98,Total Water fall area,0.0
+98,Total area,110.6
+99,Forest area,7.48
+99,Non-Agricultural area,26.72
+99,Total Water fall area,0.0
+99,Total area,28.07
+100,Forest area,85.24
+100,Non-Agricultural area,57.8
+100,Total Water fall area,0.0
+100,Total area,65.58
+101,Forest area,3.09
+101,Non-Agricultural area,1.05
+101,Total Water fall area,0.0
+101,Total area,49.96
+102,Forest area,6.92
+102,Non-Agricultural area,3.14
+102,Total Water fall area,0.0
+102,Total area,44.14
+103,Forest area,26.63
+103,Non-Agricultural area,3.57
+103,Total Water fall area,0.0
+103,Total area,69.21
+104,Forest area,1.15
+104,Non-Agricultural area,23.7
+104,Total Water fall area,0.0
+104,Total area,36.91
+105,Forest area,33.03
+105,Non-Agricultural area,10.91
+105,Total Water fall area,0.0
+105,Total area,79.98
+106,Forest area,2.3
+106,Non-Agricultural area,0.5
+106,Total Water fall area,0.0
+106,Total area,35.2
+106,Total irrigated area,3.0
+107,Forest area,9.08
+107,Non-Agricultural area,6.49
+107,Total Water fall area,0.0
+107,Total area,53.1
+108,Forest area,2.12
+108,Total Water fall area,0.0
+108,Total area,62.99
+109,Forest area,23.5
+109,Non-Agricultural area,9.07
+109,Total Water fall area,0.0
+109,Total area,92.06
+110,Forest area,15.12
+110,Non-Agricultural area,18.89
+110,Total Water fall area,0.0
+110,Total area,62.32
+110,Total irrigated area,7.84
+111,Forest area,26.53
+111,Non-Agricultural area,5.5
+111,Total Water fall area,0.0
+111,Total area,44.59
+112,Forest area,8.44
+112,Non-Agricultural area,2.8
+112,Total Water fall area,0.0
+112,Total area,67.47
+113,Forest area,9.51
+113,Non-Agricultural area,31.81
+113,Total Water fall area,0.0
+113,Total area,50.5
+114,Forest area,0.5
+114,Non-Agricultural area,4.13
+114,Total Water fall area,0.0
+114,Total area,18.96
+115,Forest area,7.4
+115,Non-Agricultural area,0.77
+115,Total Water fall area,0.0
+115,Total area,57.7
+116,Forest area,5.36
+116,Non-Agricultural area,39.59
+116,Total Water fall area,0.0
+116,Total area,48.98
+117,Forest area,11.6
+117,Non-Agricultural area,1.73
+117,Total Water fall area,0.0
+117,Total area,49.94
+118,Forest area,10.1
+118,Total Water fall area,0.0
+118,Total area,50.69
+119,Forest area,12.21
+119,Non-Agricultural area,4.19
+119,Total Water fall area,0.0
+119,Total area,49.7
+120,Forest area,2.4
+120,Non-Agricultural area,30.2
+120,Total Water fall area,0.0
+120,Total area,46.6
+121,Forest area,0.28
+121,Non-Agricultural area,0.59
+121,Total Water fall area,0.0
+121,Total area,39.61
+122,Forest area,9.64
+122,Non-Agricultural area,11.6
+122,Total Water fall area,0.0
+122,Total area,26.19
+123,Forest area,10.15
+123,Non-Agricultural area,0.57
+123,Total Water fall area,0.0
+123,Total area,17.68
+124,Forest area,45.38
+124,Total Water fall area,0.0
+124,Total area,37.54
+125,Forest area,61.93
+125,Non-Agricultural area,1.01
+125,Total Water fall area,0.0
+125,Total area,69.51
+125,Total irrigated area,0.64
+126,Non-Agricultural area,6.38
+126,Total area,57.04
+127,Forest area,25.29
+127,Total Water fall area,0.0
+127,Total area,65.81
+128,Forest area,11.61
+128,Total Water fall area,0.0
+128,Total area,82.19
+128,Total irrigated area,0.93
+129,Forest area,2.86
+129,Non-Agricultural area,4.94
+129,Total Water fall area,0.0
+129,Total area,55.01
+130,Forest area,45.36
+130,Non-Agricultural area,7.82
+130,Total Water fall area,0.0
+130,Total area,1.25
+130,Total irrigated area,0.52
+131,Forest area,9.43
+131,Total Water fall area,0.0
+131,Total area,48.5
+132,Forest area,1.2
+132,Non-Agricultural area,3.77
+132,Total Water fall area,0.0
+132,Total area,30.71
+133,Forest area,7.51
+133,Non-Agricultural area,7.24
+133,Total Water fall area,0.0
+133,Total area,25.79
+134,Forest area,13.29
+134,Non-Agricultural area,0.82
+134,Total Water fall area,0.0
+134,Total area,29.13
+135,Forest area,12.12
+135,Non-Agricultural area,58.92
+135,Total Water fall area,0.0
+135,Total area,38.75
+135,Total irrigated area,2.23
+136,Forest area,5.3
+136,Non-Agricultural area,0.37
+136,Total Water fall area,0.0
+136,Total area,69.12
+137,Forest area,20.64
+137,Total Water fall area,0.0
+137,Total area,93.83
+138,Forest area,36.91
+138,Total Water fall area,0.0
+139,Forest area,1.39
+139,Non-Agricultural area,3.64
+139,Total Water fall area,0.0
+139,Total area,36.84
+140,Forest area,14.1
+140,Non-Agricultural area,6.1
+140,Total Water fall area,0.0
+140,Total area,42.1
+141,Forest area,55.62
+141,Non-Agricultural area,10.68
+141,Total Water fall area,0.0
+141,Total area,63.94
+141,Total irrigated area,20.0
+142,Forest area,43.33
+142,Non-Agricultural area,0.91
+142,Total Water fall area,0.0
+142,Total area,21.81
+142,Total irrigated area,0.16
+143,Forest area,16.42
+143,Non-Agricultural area,36.87
+143,Total Water fall area,0.0
+143,Total area,31.97
+144,Forest area,16.0
+144,Non-Agricultural area,23.7
+144,Total Water fall area,0.0
+144,Total area,25.6
+145,Forest area,1.44
+145,Total Water fall area,0.0
+145,Total area,39.48
+146,Forest area,9.71
+146,Non-Agricultural area,4.82
+146,Total Water fall area,0.0
+146,Total area,33.23
+147,Forest area,15.78
+147,Non-Agricultural area,1.61
+147,Total Water fall area,0.0
+147,Total area,40.32
+148,Forest area,38.26
+148,Non-Agricultural area,4.11
+148,Total Water fall area,0.0
+148,Total area,33.28
+149,Forest area,0.22
+149,Non-Agricultural area,0.48
+149,Total Water fall area,0.0
+149,Total area,23.58
+150,Forest area,3.43
+150,Non-Agricultural area,0.91
+150,Total Water fall area,0.0
+150,Total area,35.72
+151,Forest area,16.6
+151,Non-Agricultural area,2.06
+151,Total Water fall area,0.0
+151,Total area,8.28
+152,Forest area,21.08
+152,Total Water fall area,0.0
+152,Total area,36.84
+153,Total area,45.94
+154,Forest area,1.98
+154,Non-Agricultural area,3.45
+154,Total Water fall area,0.0
+154,Total area,23.81
+154,Total irrigated area,9.06
+155,Forest area,0.5
+155,Non-Agricultural area,8.8
+155,Total Water fall area,0.0
+155,Total area,56.76
+156,Forest area,17.0
+156,Non-Agricultural area,0.5
+156,Total Water fall area,0.0
+156,Total area,48.0
+157,Forest area,15.5
+157,Non-Agricultural area,3.5
+157,Total Water fall area,0.0
+157,Total area,40.0
+158,Non-Agricultural area,2.2
+158,Total area,20.0
+159,Forest area,4.8
+159,Non-Agricultural area,19.31
+159,Total Water fall area,0.0
+159,Total area,37.21
+160,Forest area,17.0
+160,Non-Agricultural area,44.07
+160,Total Water fall area,0.0
+160,Total area,39.88
+161,Non-Agricultural area,2.1
+161,Total area,30.49
+162,Forest area,4.5
+162,Non-Agricultural area,21.06
+162,Total Water fall area,0.0
+162,Total area,32.99
+163,Forest area,13.04
+163,Non-Agricultural area,1.4
+163,Total Water fall area,0.0
+163,Total area,53.25
+164,Forest area,20.95
+164,Non-Agricultural area,15.24
+164,Total Water fall area,0.0
+164,Total area,22.82
+164,Total irrigated area,2.18
+165,Forest area,1.22
+165,Non-Agricultural area,7.19
+165,Total Water fall area,0.0
+165,Total area,43.1
+166,Forest area,46.34
+166,Non-Agricultural area,0.01
+166,Total Water fall area,0.0
+166,Total area,31.79
+167,Forest area,3.64
+167,Non-Agricultural area,1.48
+167,Total Water fall area,0.0
+167,Total area,48.4
+167,Total irrigated area,16.16
+168,Non-Agricultural area,0.87
+168,Total area,45.52
+169,Forest area,11.45
+169,Non-Agricultural area,5.46
+169,Total Water fall area,0.0
+169,Total area,33.62
+170,Forest area,11.21
+170,Total Water fall area,0.0
+170,Total area,24.24
+171,Forest area,5.16
+171,Non-Agricultural area,0.68
+171,Total Water fall area,0.0
+171,Total area,27.9
+172,Forest area,34.6
+172,Non-Agricultural area,6.4
+172,Total Water fall area,0.0
+172,Total area,32.5
+173,Forest area,7.54
+173,Non-Agricultural area,0.69
+173,Total Water fall area,0.0
+173,Total area,56.48
+174,Forest area,0.57
+174,Non-Agricultural area,4.49
+174,Total Water fall area,0.0
+174,Total area,21.19
+175,Forest area,10.15
+175,Total Water fall area,0.0
+175,Total area,30.02
+176,Forest area,39.65
+176,Non-Agricultural area,2.37
+176,Total Water fall area,0.0
+176,Total area,48.06
+177,Forest area,6.02
+177,Non-Agricultural area,1.57
+177,Total Water fall area,0.0
+177,Total area,44.64
+178,Forest area,10.0
+178,Non-Agricultural area,1.16
+178,Total Water fall area,0.0
+178,Total area,40.3
+179,Non-Agricultural area,0.66
+179,Total area,18.24
+180,Forest area,5.0
+180,Non-Agricultural area,2.84
+180,Total Water fall area,0.0
+180,Total area,30.69
+181,Forest area,14.54
+181,Total Water fall area,0.0
+181,Total area,42.98
+182,Forest area,17.93
+182,Non-Agricultural area,1.18
+182,Total Water fall area,0.0
+182,Total area,16.18
+183,Forest area,5.67
+183,Non-Agricultural area,8.84
+183,Total Water fall area,0.0
+183,Total area,43.16
+184,Forest area,12.96
+184,Total Water fall area,0.0
+184,Total area,19.88
+185,Forest area,8.11
+185,Non-Agricultural area,4.04
+185,Total Water fall area,0.0
+185,Total area,27.26
+186,Forest area,8.56
+186,Non-Agricultural area,2.38
+186,Total Water fall area,0.0
+186,Total area,28.84
+186,Total irrigated area,2.0
+187,Forest area,16.0
+187,Non-Agricultural area,27.4
+187,Total Water fall area,0.0
+188,Forest area,2.47
+188,Non-Agricultural area,2.38
+188,Total Water fall area,0.0
+188,Total area,17.09
+189,Forest area,4.86
+189,Non-Agricultural area,0.64
+189,Total Water fall area,0.0
+189,Total area,41.24
+189,Total irrigated area,6.02
+190,Forest area,17.81
+190,Non-Agricultural area,11.17
+190,Total Water fall area,0.0
+190,Total area,21.89
+191,Forest area,21.7
+191,Non-Agricultural area,8.1
+191,Total Water fall area,0.0
+191,Total area,60.2
+192,Forest area,12.14
+192,Non-Agricultural area,1.93
+192,Total Water fall area,0.0
+192,Total area,4.57
+193,Forest area,12.5
+193,Total Water fall area,0.0
+193,Total area,40.18
+194,Forest area,1.2
+194,Non-Agricultural area,0.3
+194,Total Water fall area,0.0
+194,Total area,35.1
+195,Forest area,4.78
+195,Non-Agricultural area,1.51
+195,Total Water fall area,0.0
+195,Total area,30.94
+196,Forest area,1.73
+196,Non-Agricultural area,0.54
+196,Total Water fall area,0.0
+196,Total area,10.4
+197,Forest area,11.94
+197,Non-Agricultural area,0.62
+197,Total Water fall area,0.0
+197,Total area,38.58
+198,Forest area,7.63
+198,Total Water fall area,0.0
+198,Total area,29.0
+199,Forest area,14.58
+199,Non-Agricultural area,1.4
+199,Total Water fall area,0.0
+199,Total area,12.05
+200,Forest area,6.71
+200,Total Water fall area,0.0
+200,Total area,49.37
+201,Forest area,1.2
+201,Non-Agricultural area,3.3
+201,Total Water fall area,0.0
+201,Total area,12.4
+202,Forest area,11.34
+202,Non-Agricultural area,1.52
+202,Total Water fall area,0.0
+202,Total area,12.52
+202,Total irrigated area,2.42
+203,Forest area,32.1
+203,Total Water fall area,0.0
+203,Total area,24.04
+204,Forest area,15.44
+204,Non-Agricultural area,3.57
+204,Total Water fall area,0.0
+204,Total area,38.65
+205,Forest area,2.08
+205,Total Water fall area,0.0
+205,Total area,64.72
+206,Forest area,20.35
+206,Non-Agricultural area,2.3
+206,Total Water fall area,0.0
+206,Total area,41.57
+207,Forest area,4.42
+207,Non-Agricultural area,17.84
+207,Total Water fall area,0.0
+207,Total area,22.7
+208,Forest area,40.86
+208,Non-Agricultural area,41.42
+208,Total Water fall area,0.0
+208,Total area,44.59
+209,Forest area,4.0
+209,Non-Agricultural area,4.3
+209,Total Water fall area,0.0
+209,Total area,50.2
+210,Forest area,23.31
+210,Non-Agricultural area,5.36
+210,Total Water fall area,0.0
+210,Total area,22.02
+210,Total irrigated area,5.06
+211,Forest area,12.14
+211,Non-Agricultural area,0.09
+211,Total Water fall area,0.0
+211,Total area,37.05
+212,Forest area,10.63
+212,Non-Agricultural area,5.35
+212,Total Water fall area,0.0
+212,Total area,23.83
+213,Forest area,37.03
+213,Non-Agricultural area,6.89
+213,Total Water fall area,0.0
+213,Total area,33.48
+214,Forest area,7.27
+214,Non-Agricultural area,4.2
+214,Total Water fall area,0.0
+214,Total area,22.36
+215,Forest area,3.21
+215,Non-Agricultural area,0.98
+215,Total Water fall area,0.0
+215,Total area,32.77
+216,Forest area,11.09
+216,Non-Agricultural area,0.67
+216,Total Water fall area,0.0
+216,Total area,26.76
+217,Forest area,1.54
+217,Non-Agricultural area,0.3
+217,Total Water fall area,0.0
+217,Total area,2.92
+218,Forest area,3.92
+218,Non-Agricultural area,1.84
+218,Total Water fall area,0.0
+218,Total area,41.66
+219,Forest area,14.0
+219,Non-Agricultural area,2.5
+219,Total Water fall area,0.0
+219,Total area,13.93
+220,Forest area,3.47
+220,Non-Agricultural area,3.54
+220,Total Water fall area,0.0
+220,Total area,29.03
+220,Total irrigated area,1.1
+221,Forest area,7.9
+221,Non-Agricultural area,2.44
+221,Total Water fall area,0.0
+221,Total area,28.89
+221,Total irrigated area,0.4
+222,Forest area,4.52
+222,Total Water fall area,0.0
+222,Total area,25.78
+223,Forest area,14.27
+223,Non-Agricultural area,22.72
+223,Total Water fall area,0.0
+223,Total area,34.02
+223,Total irrigated area,2.85
+224,Forest area,1.51
+224,Non-Agricultural area,0.16
+224,Total Water fall area,0.0
+224,Total area,40.69
+225,Forest area,5.2
+225,Non-Agricultural area,3.36
+225,Total Water fall area,0.0
+225,Total area,46.8
+225,Total irrigated area,23.75
+226,Forest area,0.9
+226,Total Water fall area,0.0
+226,Total area,12.64
+227,Forest area,2.05
+227,Total Water fall area,0.0
+227,Total area,32.47
+228,Forest area,18.62
+228,Non-Agricultural area,5.04
+228,Total Water fall area,0.0
+228,Total area,34.07
+229,Forest area,28.5
+229,Non-Agricultural area,4.5
+229,Total Water fall area,0.0
+229,Total area,32.5
+230,Forest area,11.74
+230,Total Water fall area,0.0
+230,Total area,47.68
+231,Forest area,7.58
+231,Non-Agricultural area,6.53
+231,Total Water fall area,0.0
+231,Total area,32.41
+231,Total irrigated area,1.49
+232,Forest area,86.59
+232,Non-Agricultural area,3.09
+232,Total Water fall area,0.0
+232,Total area,72.81
+233,Forest area,15.5
+233,Non-Agricultural area,5.9
+233,Total Water fall area,0.0
+233,Total area,27.29
+234,Forest area,2.97
+234,Non-Agricultural area,6.63
+234,Total Water fall area,0.0
+234,Total area,41.8
+235,Forest area,1.17
+235,Non-Agricultural area,2.32
+235,Total Water fall area,0.0
+235,Total area,19.25
+236,Forest area,2.02
+236,Non-Agricultural area,3.99
+236,Total Water fall area,0.0
+236,Total area,31.12
+237,Forest area,4.14
+237,Non-Agricultural area,3.38
+237,Total Water fall area,0.0
+237,Total area,33.7
+238,Non-Agricultural area,0.92
+238,Total area,24.36
+239,Forest area,1.68
+239,Non-Agricultural area,1.37
+239,Total Water fall area,0.0
+239,Total area,33.53
+240,Forest area,11.52
+240,Non-Agricultural area,1.18
+240,Total Water fall area,0.0
+240,Total area,17.73
+241,Forest area,6.12
+241,Non-Agricultural area,0.44
+241,Total Water fall area,0.0
+241,Total area,12.63
+242,Forest area,5.54
+242,Total Water fall area,0.0
+242,Total area,33.17
+243,Forest area,4.17
+243,Non-Agricultural area,45.22
+243,Total Water fall area,0.0
+243,Total area,33.36
+244,Forest area,3.67
+244,Non-Agricultural area,0.31
+244,Total Water fall area,0.0
+244,Total area,30.13
+245,Forest area,4.45
+245,Total Water fall area,0.0
+245,Total area,24.72
+246,Forest area,1.0
+246,Non-Agricultural area,0.2
+246,Total Water fall area,0.0
+246,Total area,15.5
+247,Forest area,27.72
+247,Non-Agricultural area,10.11
+247,Total Water fall area,0.0
+247,Total area,20.63
+248,Forest area,9.31
+248,Non-Agricultural area,0.24
+248,Total Water fall area,0.0
+248,Total area,23.87
+249,Forest area,6.96
+249,Non-Agricultural area,12.25
+249,Total Water fall area,0.0
+249,Total area,16.55
+250,Forest area,7.28
+250,Total Water fall area,0.0
+250,Total area,23.49
+251,Forest area,19.99
+251,Non-Agricultural area,11.46
+251,Total Water fall area,0.0
+251,Total area,45.53
+252,Forest area,0.24
+252,Non-Agricultural area,1.06
+252,Total Water fall area,0.0
+252,Total area,8.92
+253,Forest area,37.84
+253,Non-Agricultural area,18.38
+253,Total Water fall area,0.0
+253,Total area,25.58
+254,Non-Agricultural area,6.3
+255,Forest area,27.5
+255,Total Water fall area,0.0
+255,Total area,33.81
+256,Forest area,9.31
+256,Non-Agricultural area,0.98
+256,Total Water fall area,0.0
+256,Total area,40.26
+257,Forest area,3.61
+257,Total Water fall area,0.0
+257,Total area,23.92
+258,Forest area,81.75
+258,Non-Agricultural area,4.72
+258,Total Water fall area,0.0
+258,Total area,42.28
+259,Forest area,7.13
+259,Non-Agricultural area,9.37
+259,Total Water fall area,0.0
+259,Total area,27.68
+260,Forest area,2.0
+260,Non-Agricultural area,8.5
+260,Total Water fall area,0.0
+260,Total area,20.0
+261,Forest area,1.49
+261,Non-Agricultural area,1.4
+261,Total Water fall area,0.0
+261,Total area,31.9
+262,Non-Agricultural area,0.9
+262,Total area,13.91
+263,Forest area,13.06
+263,Non-Agricultural area,8.34
+263,Total Water fall area,0.0
+263,Total area,51.42
+264,Forest area,9.38
+264,Non-Agricultural area,2.69
+264,Total Water fall area,0.0
+264,Total area,22.49
+265,Forest area,1.35
+265,Non-Agricultural area,0.6
+265,Total Water fall area,0.0
+265,Total area,15.45
+266,Forest area,10.48
+266,Non-Agricultural area,0.71
+266,Total Water fall area,0.0
+266,Total area,25.19
+267,Forest area,3.2
+267,Non-Agricultural area,2.73
+267,Total Water fall area,0.0
+267,Total area,14.76
+268,Forest area,60.57
+268,Total Water fall area,0.0
+268,Total area,32.89
+268,Total irrigated area,3.21
+269,Forest area,36.3
+269,Non-Agricultural area,5.5
+269,Total Water fall area,0.0
+269,Total area,35.2
+270,Forest area,2.41
+270,Non-Agricultural area,18.48
+270,Total Water fall area,0.0
+270,Total area,28.44
+271,Forest area,24.52
+271,Non-Agricultural area,0.76
+271,Total Water fall area,0.0
+271,Total area,26.26
+272,Forest area,16.45
+272,Total Water fall area,0.0
+272,Total area,31.11
+273,Forest area,1.6
+273,Non-Agricultural area,3.3
+273,Total Water fall area,0.0
+273,Total area,8.2
+274,Forest area,10.91
+274,Non-Agricultural area,7.88
+274,Total Water fall area,0.0
+274,Total area,15.99
+275,Forest area,10.43
+275,Total Water fall area,0.0
+275,Total area,12.28
+276,Forest area,7.89
+276,Non-Agricultural area,0.44
+276,Total Water fall area,0.0
+276,Total area,20.91
+277,Forest area,0.04
+277,Non-Agricultural area,1.55
+277,Total Water fall area,0.0
+277,Total area,10.04
+278,Forest area,1.39
+278,Non-Agricultural area,0.31
+278,Total Water fall area,0.0
+278,Total area,7.21
+278,Total irrigated area,0.75
+279,Forest area,18.93
+279,Non-Agricultural area,3.26
+279,Total Water fall area,0.0
+279,Total area,20.17
+280,Forest area,1.3
+280,Non-Agricultural area,0.5
+280,Total Water fall area,0.0
+280,Total area,25.8
+281,Forest area,13.63
+281,Total Water fall area,0.0
+281,Total area,31.35
+282,Forest area,9.26
+282,Non-Agricultural area,1.04
+282,Total Water fall area,0.0
+282,Total area,26.12
+283,Forest area,2.68
+283,Non-Agricultural area,2.83
+283,Total Water fall area,0.0
+283,Total area,24.44
+283,Total irrigated area,13.24
+284,Forest area,15.0
+284,Non-Agricultural area,42.2
+284,Total Water fall area,0.0
+284,Total area,22.42
+285,Forest area,10.53
+285,Non-Agricultural area,0.68
+285,Total Water fall area,0.0
+285,Total area,18.26
+286,Forest area,9.42
+286,Non-Agricultural area,1.33
+286,Total Water fall area,0.0
+286,Total area,20.16
+287,Forest area,5.11
+287,Non-Agricultural area,0.44
+287,Total Water fall area,0.0
+287,Total area,18.08
+288,Forest area,2.58
+288,Non-Agricultural area,8.98
+288,Total Water fall area,0.0
+288,Total area,20.74
+289,Forest area,2.61
+289,Non-Agricultural area,0.78
+289,Total Water fall area,0.0
+289,Total area,8.18
+290,Forest area,0.88
+290,Non-Agricultural area,1.51
+290,Total Water fall area,0.0
+290,Total area,13.9
+290,Total irrigated area,2.31
+291,Forest area,5.46
+291,Non-Agricultural area,5.75
+291,Total Water fall area,0.0
+291,Total area,21.85
+292,Forest area,3.24
+292,Non-Agricultural area,0.29
+292,Total Water fall area,0.0
+292,Total area,10.66
+293,Forest area,2.0
+293,Non-Agricultural area,5.5
+293,Total Water fall area,0.0
+293,Total area,16.5
+294,Forest area,1.2
+294,Non-Agricultural area,0.51
+294,Total Water fall area,0.0
+294,Total area,24.48
+295,Forest area,40.21
+295,Non-Agricultural area,27.44
+295,Total Water fall area,0.0
+295,Total area,26.93
+296,Forest area,3.97
+296,Non-Agricultural area,0.98
+296,Total Water fall area,0.0
+296,Total area,12.27
+296,Total irrigated area,5.97
+297,Forest area,15.8
+297,Non-Agricultural area,3.5
+297,Total Water fall area,0.0
+297,Total area,24.5
+298,Forest area,18.3
+298,Non-Agricultural area,4.58
+298,Total Water fall area,0.0
+298,Total area,14.88
+298,Total irrigated area,5.0
+299,Forest area,1.07
+299,Non-Agricultural area,0.28
+299,Total Water fall area,0.0
+299,Total area,7.01
+300,Forest area,14.41
+300,Total Water fall area,0.0
+300,Total area,39.48
+301,Forest area,3.45
+301,Non-Agricultural area,0.45
+301,Total Water fall area,0.0
+301,Total area,16.26
+302,Forest area,3.0
+302,Non-Agricultural area,0.95
+302,Total Water fall area,0.0
+302,Total area,5.59
+303,Forest area,7.41
+303,Non-Agricultural area,0.93
+303,Total Water fall area,0.0
+303,Total area,20.43
+304,Forest area,14.4
+304,Non-Agricultural area,13.9
+304,Total Water fall area,0.0
+305,Forest area,1.37
+305,Non-Agricultural area,0.42
+305,Total Water fall area,0.0
+305,Total area,17.79
+306,Forest area,8.07
+306,Non-Agricultural area,0.16
+306,Total Water fall area,0.0
+306,Total area,10.35
+307,Forest area,5.7
+307,Non-Agricultural area,4.6
+307,Total Water fall area,0.0
+307,Total area,10.2
+308,Forest area,4.94
+308,Non-Agricultural area,0.35
+308,Total Water fall area,0.0
+308,Total area,14.46
+309,Forest area,8.6
+309,Non-Agricultural area,2.26
+309,Total Water fall area,0.0
+309,Total area,42.65
+310,Forest area,2.0
+310,Non-Agricultural area,70.5
+310,Total Water fall area,0.0
+310,Total area,12.5
+311,Forest area,2.68
+311,Non-Agricultural area,9.11
+311,Total Water fall area,0.0
+311,Total area,13.13
+312,Forest area,7.52
+312,Total Water fall area,0.0
+312,Total area,7.44
+313,Forest area,14.92
+313,Non-Agricultural area,0.43
+313,Total Water fall area,0.0
+313,Total area,38.73
+314,Forest area,49.26
+314,Non-Agricultural area,169.04
+314,Total Water fall area,0.0
+314,Total area,26.54
+315,Forest area,12.16
+315,Non-Agricultural area,0.52
+315,Total Water fall area,0.0
+315,Total area,21.46
+316,Non-Agricultural area,19.1
+317,Forest area,0.05
+317,Non-Agricultural area,0.05
+317,Total Water fall area,0.0
+317,Total area,4.2
+318,Forest area,10.13
+318,Total Water fall area,0.0
+318,Total area,17.46
+319,Forest area,2.71
+319,Non-Agricultural area,0.43
+319,Total Water fall area,0.0
+319,Total area,8.09
+320,Forest area,1.58
+320,Non-Agricultural area,0.14
+320,Total Water fall area,0.0
+320,Total area,12.39
+321,Forest area,0.7
+321,Total Water fall area,0.0
+321,Total area,13.08
+322,Forest area,4.52
+322,Non-Agricultural area,2.36
+322,Total Water fall area,0.0
+322,Total area,13.27
+323,Forest area,9.58
+323,Non-Agricultural area,0.67
+323,Total Water fall area,0.0
+323,Total area,9.22
+324,Forest area,10.12
+324,Non-Agricultural area,1.07
+324,Total Water fall area,0.0
+324,Total area,10.38
+325,Forest area,2.44
+325,Non-Agricultural area,0.59
+325,Total Water fall area,0.0
+325,Total area,14.73
+326,Forest area,6.34
+326,Non-Agricultural area,0.54
+326,Total Water fall area,0.0
+326,Total area,14.23
+327,Forest area,0.3
+327,Non-Agricultural area,0.07
+327,Total Water fall area,0.0
+327,Total area,11.98
+328,Forest area,1.0
+328,Non-Agricultural area,2.0
+328,Total Water fall area,0.0
+328,Total area,15.2
+329,Forest area,0.4
+329,Non-Agricultural area,0.04
+329,Total Water fall area,0.0
+329,Total area,6.29
+330,Forest area,10.15
+330,Total Water fall area,0.0
+330,Total area,30.02
+331,Forest area,3.71
+331,Non-Agricultural area,0.22
+331,Total Water fall area,0.0
+331,Total area,12.98
+332,Forest area,27.94
+332,Non-Agricultural area,2.42
+332,Total Water fall area,0.0
+332,Total area,24.53
+333,Non-Agricultural area,15.0
+334,Forest area,16.95
+334,Non-Agricultural area,14.69
+334,Total Water fall area,0.0
+334,Total area,12.52
+334,Total irrigated area,2.05
+335,Forest area,1.05
+335,Non-Agricultural area,0.37
+335,Total Water fall area,0.0
+335,Total area,11.35
+336,Forest area,1.08
+336,Non-Agricultural area,1.08
+336,Total Water fall area,0.0
+336,Total area,17.07
+337,Non-Agricultural area,3.21
+337,Total area,19.34
+338,Forest area,1.68
+338,Non-Agricultural area,2.39
+338,Total Water fall area,0.0
+338,Total area,11.84
+339,Forest area,8.58
+339,Total Water fall area,0.0
+339,Total area,11.06
+340,Forest area,27.47
+340,Total Water fall area,0.0
+340,Total area,54.44
+341,Forest area,3.0
+341,Non-Agricultural area,1.11
+341,Total Water fall area,0.0
+341,Total area,7.27
+342,Forest area,0.15
+342,Non-Agricultural area,2.45
+342,Total Water fall area,0.0
+342,Total area,9.39
+343,Forest area,1.8
+343,Non-Agricultural area,1.43
+343,Total Water fall area,0.0
+343,Total area,2.76
+344,Forest area,0.05
+344,Non-Agricultural area,0.48
+344,Total Water fall area,0.0
+344,Total area,4.84
+345,Forest area,3.89
+345,Non-Agricultural area,0.91
+345,Total Water fall area,0.0
+345,Total area,13.59
+346,Forest area,0.5
+346,Total Water fall area,0.0
+346,Total area,9.31
+347,Forest area,19.47
+347,Non-Agricultural area,8.07
+347,Total Water fall area,0.0
+347,Total area,6.72
+348,Forest area,2.3
+348,Non-Agricultural area,0.26
+348,Total Water fall area,0.0
+348,Total area,19.86
+349,Forest area,4.2
+349,Total Water fall area,0.0
+349,Total area,15.99
+350,Forest area,0.98
+350,Non-Agricultural area,2.02
+350,Total Water fall area,0.0
+350,Total area,7.97
+351,Forest area,28.2
+351,Non-Agricultural area,1.2
+351,Total Water fall area,0.0
+351,Total area,16.2
+352,Forest area,10.3
+352,Non-Agricultural area,4.5
+352,Total Water fall area,0.0
+352,Total area,10.4
+353,Forest area,5.2
+353,Non-Agricultural area,0.18
+353,Total Water fall area,0.0
+353,Total area,8.3
+353,Total irrigated area,2.97
+354,Non-Agricultural area,10.82
+354,Total area,17.25
+355,Forest area,3.85
+355,Non-Agricultural area,0.1
+355,Total Water fall area,0.0
+355,Total area,5.49
+356,Forest area,5.1
+356,Non-Agricultural area,0.19
+356,Total Water fall area,0.0
+356,Total area,6.83
+357,Forest area,4.48
+357,Non-Agricultural area,0.88
+357,Total Water fall area,0.0
+357,Total area,27.19
+358,Non-Agricultural area,0.7
+358,Total area,8.54
+359,Forest area,3.0
+359,Non-Agricultural area,0.7
+359,Total Water fall area,0.0
+359,Total area,8.28
+360,Forest area,7.08
+360,Non-Agricultural area,4.13
+360,Total Water fall area,0.0
+360,Total area,11.11
+361,Non-Agricultural area,0.82
+361,Total area,8.72
+362,Forest area,6.07
+362,Non-Agricultural area,6.17
+362,Total Water fall area,0.0
+362,Total area,8.94
+363,Forest area,1.17
+363,Non-Agricultural area,4.36
+363,Total Water fall area,0.0
+363,Total area,13.37
+363,Total irrigated area,2.11
+364,Forest area,16.19
+364,Total Water fall area,0.0
+364,Total area,7.13
+365,Non-Agricultural area,0.03
+365,Total area,4.25
+366,Forest area,3.49
+366,Non-Agricultural area,0.38
+366,Total Water fall area,0.0
+366,Total area,12.83
+367,Forest area,0.38
+367,Non-Agricultural area,0.02
+367,Total Water fall area,0.0
+367,Total area,1.28
+368,Forest area,1.8
+368,Non-Agricultural area,1.68
+368,Total Water fall area,0.0
+368,Total area,5.05
+369,Non-Agricultural area,0.3
+369,Total area,10.47
+370,Forest area,15.7
+370,Non-Agricultural area,2.07
+370,Total Water fall area,0.0
+370,Total area,4.15
+371,Forest area,3.72
+371,Non-Agricultural area,0.19
+371,Total Water fall area,0.0
+371,Total area,15.7
+372,Forest area,1.02
+372,Total Water fall area,0.0
+372,Total area,10.0
+373,Forest area,3.3
+373,Non-Agricultural area,0.2
+373,Total Water fall area,0.0
+373,Total area,25.8
+374,Forest area,2.13
+374,Non-Agricultural area,1.4
+374,Total Water fall area,0.0
+374,Total area,4.16
+375,Total area,2.24
+376,Non-Agricultural area,2.96
+376,Total area,11.77
+377,Forest area,3.03
+377,Total Water fall area,0.0
+377,Total area,6.88
+378,Forest area,6.3
+378,Non-Agricultural area,3.2
+378,Total Water fall area,0.0
+378,Total area,7.5
+379,Non-Agricultural area,0.29
+379,Total area,4.81
+380,Forest area,0.14
+380,Non-Agricultural area,1.06
+380,Total Water fall area,0.0
+380,Total area,10.3
+381,Forest area,2.0
+381,Total Water fall area,0.0
+381,Total area,1.87
+381,Total irrigated area,1.13
+382,Forest area,0.13
+382,Total Water fall area,0.0
+382,Total area,1.53
+383,Non-Agricultural area,6.7
+383,Total area,9.39
+384,Forest area,3.98
+384,Total Water fall area,0.0
+384,Total area,4.23
+385,Non-Agricultural area,0.42
+385,Total area,14.65
+386,Forest area,1.85
+386,Non-Agricultural area,9.89
+386,Total Water fall area,0.0
+386,Total area,8.17
+387,Forest area,10.0
+387,Non-Agricultural area,1.98
+387,Total Water fall area,0.0
+387,Total area,3.51

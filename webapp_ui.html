@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>onefivenine village explorer</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2430;--line:#2a3441;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;--amber:#d29922;--purple:#bc8cff;--red:#f85149;}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#0f1520;border-bottom:1px solid var(--line);padding:14px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:20px;letter-spacing:-.2px;white-space:nowrap}
+h1 span{color:var(--accent)}
+.search-wrap{display:flex;gap:8px;align-items:center;flex:1;min-width:280px;position:relative}
+input[type=search],select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px}
+input[type=search]{flex:1;min-width:220px}
+button{background:#1f6feb33;color:#fff;border:1px solid var(--accent);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px}
+button:hover{background:#1f6feb66} button.secondary{background:var(--panel);border-color:var(--line);color:var(--text)} button.secondary:hover{border-color:var(--accent)}
+main{padding:22px 28px;max-width:1500px;margin:0 auto}
+.empty{text-align:center;padding:70px 20px;color:var(--muted)} .empty h2{color:var(--text);font-size:22px;margin:0 0 8px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--text)}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.dropdown{position:absolute;top:42px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:320px;overflow:auto;z-index:20;display:none;box-shadow:0 10px 30px #0008}
+.dropdown div{padding:8px 12px;cursor:pointer;border-bottom:1px solid #1f2937}.dropdown div:hover{background:#1f6feb22}.dropdown div:last-child{border-bottom:none}
+.dropdown .sub{color:var(--muted);font-size:12px;margin-left:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:14px 0 18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .n{font-size:22px;font-weight:700;color:var(--accent)} .kpi .l{color:var(--muted);font-size:12px;margin-top:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 10px} .card h3{font-size:14px;margin:16px 0 8px;color:#c9d1d9}
+.kv{display:grid;grid-template-columns:210px 1fr;gap:5px 14px;font-size:13px;margin:4px 0}
+.kv .k{color:#79c0ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.kv .v{color:#e6edf3;word-break:break-word}
+.tags{display:flex;flex-wrap:wrap;gap:6px} .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);background:#111827;color:var(--muted)}
+.tag.g{color:var(--green);border-color:#23863666}.tag.a{color:var(--amber);border-color:#9e6a0366}.tag.p{color:var(--purple);border-color:#8957e566}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid #222b36;text-align:left;vertical-align:top;word-break:break-word}
+th{background:var(--panel2);color:#c9d1d9;font-weight:600;position:sticky;top:0;z-index:1}
+tbody tr:hover{background:#1b2634}.scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.muted{color:var(--muted)}.small{font-size:12px}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:#0b1220;padding:1px 5px;border-radius:4px;color:#a5d6ff}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.village-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.village-head h2{margin:0;font-size:28px;letter-spacing:-.4px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.cat-chip{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:4px 10px;cursor:pointer;font-size:12px}
+.cat-chip.active{border-color:var(--accent);color:var(--accent);background:#1f6feb1f}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;margin:4px 0;max-height:320px;overflow:auto}
+details summary{cursor:pointer;color:var(--accent);margin:6px 0;font-size:13px}
+.hint{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>159 <span>village explorer</span></h1>
+  <div class="search-wrap">
+    <input type="search" id="q" placeholder="Type a village name (e.g. Alalpur, Cheriyanad)…" autocomplete="off">
+    <button id="go">Load</button>
+    <div class="dropdown" id="suggest"></div>
+  </div>
+</header>
+<main id="app">
+  <div class="empty" id="empty">
+    <h2>Search a village</h2>
+    <div>All data points collected from onefivenine for a village, read from the local SQLite database.</div>
+    <div class="muted small" id="villageCount" style="margin-top:10px"></div>
+    <div class="pills" id="villagePills"></div>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => (n == null || n === '') ? '' : Number(n).toLocaleString('en-IN');
+const arr = x => Array.isArray(x) ? x : [];
+const obj = x => (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
+function jsonOr(v, fallback='') { return typeof v === 'object' && v !== null ? JSON.stringify(v, null, 2) : (v ?? fallback); }
+function link(u, text) { return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(text || u)}</a>` : esc(text || ''); }
+function kv(k, v) {
+  if (v === null || v === undefined || v === '') return '';
+  if (Array.isArray(v) || (typeof v === 'object' && v !== null))
+    return `<div class="kv"><div class="k">${esc(k)}</div><div class="v"><pre>${esc(jsonOr(v))}</pre></div></div>`;
+  return `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`;
+}
+
+let current = null;
+let poiFilter = 'ALL';
+let poiQuery = '';
+
+async function init() {
+  try {
+    const r = await fetch('/api/villages');
+    const j = await r.json();
+    const vs = j.villages || [];
+    $('#villageCount').textContent = `${fmt(j.total ?? vs.length)} villages in database` + ((j.total && j.shown < j.total) ? ` (showing ${j.shown}; type to filter)` : '');
+    $('#villagePills').innerHTML = vs.map(v =>
+      `<span class="pill" data-id="${esc(v.id)}">${esc(v.name)} <span class="muted small">· ${esc(v.district || '')}, ${esc(v.state || '')}</span></span>`
+    ).join('') || '<span class="muted">No villages in the database yet.</span>';
+    $('#villagePills').querySelectorAll('.pill').forEach(p => p.onclick = () => loadVillage({ id: p.dataset.id }));
+    showSuggestions(vs);
+  } catch (e) { console.error(e); }
+  $('#q').focus();
+}
+function showSuggestions(vs) {
+  const d = $('#suggest');
+  if (!vs.length) { d.style.display = 'none'; return; }
+  d.innerHTML = vs.slice(0, 20).map(v =>
+    `<div data-id="${esc(v.id)}">${esc(v.name)}<span class="sub">${esc(v.district || '')}, ${esc(v.state || '')} · LGD ${esc(v.lgd_code || '—')}</span></div>`
+  ).join('');
+  d.style.display = 'block';
+  d.querySelectorAll('div[data-id]').forEach(el => el.onclick = () => { d.style.display = 'none'; $('#q').value = ''; loadVillage({ id: el.dataset.id }); });
+}
+let timer = null;
+$('#q').addEventListener('input', () => {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const q = $('#q').value.trim();
+    const r = await fetch('/api/villages?q=' + encodeURIComponent(q));
+    const j = await r.json();
+    if (j.villages && j.villages.length) showSuggestions(j.villages);
+    else $('#suggest').style.display = 'none';
+  }, 180);
+});
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+$('#go').onclick = doSearch;
+document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) $('#suggest').style.display = 'none'; });
+
+async function doSearch() {
+  const q = $('#q').value.trim();
+  $('#suggest').style.display = 'none';
+  if (!q) return;
+  const r = await fetch('/api/villages?q=' + encodeURIComponent(q));
+  const j = await r.json();
+  const vs = j.villages || [];
+  if (!vs.length) { alert(`No village named "${q}" found in the database.`); return; }
+  const exact = vs.find(v => v.name.toLowerCase() === q.toLowerCase());
+  if (exact || vs.length === 1) return loadVillage({ id: (exact || vs[0]).id });
+  // multiple matches: show as pills in the empty pane for selection
+  $('#app').innerHTML = `<div class="empty"><h2>Matches for "${esc(q)}"</h2><div class="pills">${vs.map(v => `<span class="pill" data-id="${esc(v.id)}">${esc(v.name)} <span class="muted small">· ${esc(v.district || '')}, ${esc(v.state || '')}</span></span>`).join('')}</div></div>`;
+  $('#app').querySelectorAll('.pill').forEach(p => p.onclick = () => loadVillage({ id: p.dataset.id }));
+}
+
+async function loadVillage({ id, name }) {
+  const url = id ? '/api/village?id=' + encodeURIComponent(id) : '/api/village?name=' + encodeURIComponent(name);
+  const r = await fetch(url);
+  const j = await r.json();
+  if (!r.ok || j.error) { alert(j.error === 'not found' ? 'Village not found.' : JSON.stringify(j)); return; }
+  current = j; poiFilter = 'ALL'; poiQuery = '';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function render() {
+  const D = current;
+  const v = D.village || {}, x = D.extra || {}, c = D.counts || {};
+  const admin = obj(x.admin);
+  const src = D.canonical_url || v.source_url || '';
+  const edgesByRel = {};
+  (D.edges || []).forEach(e => { (edgesByRel[e.rel] = edgesByRel[e.rel] || []).push(e); });
+  const schools = (D.nearby_institutions || []).filter(i => i.kind === 'school');
+  const colleges = (D.nearby_institutions || []).filter(i => i.kind === 'college');
+  const reach = D.reach || [], tourist = D.tourist_places || [];
+  const nearby = D.nearby_places || [], wiki = D.wiki || [], talks = D.talks || [];
+  const reviews = D.reviews || [], article = D.article;
+
+  const scalarFields = [
+    ['Village Name', v.name], ['Local Name', v.local_name], ['Site villageId', v.site_village_id],
+    ['LGD Code', v.lgd_code], ['Block Name', v.block_name], ['Taluk Name', v.taluk_name],
+    ['District', v.district], ['State', v.state], ['Division', v.division],
+    ['Elevation', v.elevation_m != null ? v.elevation_m + ' m' : null],
+    ['STD Code', v.std_code], ['Assembly Constituency', v.assembly_constituency],
+    ['Assembly MLA', v.mla], ['Lok Sabha Constituency', v.parliament_constituency],
+    ['Parliament MP', v.mp], ['Sarpanch', v.sarpanch], ['Pin Code', v.pin_code],
+    ['Post Office', v.post_office], ['Gram Panchayat', v.gram_panchayat],
+  ];
+
+  const kpi = [
+    [c.places, 'places / POIs'], [c.place_categories, 'POI categories'],
+    [c.places_with_detail, 'places with detail page'], [c.places_with_coords, 'places with lat/lng'],
+    [c.polling_stations, 'polling stations'], [c.health_centres, 'health centres'],
+    [c.nearby_institutions, 'nearby schools/colleges'], [c.tourist_places, 'tourist places'],
+    [c.nearby_places, 'nearby places (API)'], [c.reviews, 'place reviews'],
+    [c.wiki_articles, 'wiki articles'], [c.edges, 'graph edges'],
+    [c.listing_rows, 'listing rows preserved'],
+  ];
+
+  $('#app').innerHTML = `
+  <div class="card">
+    <div class="village-head">
+      <div>
+        <h2>${esc(v.name || 'Village')}</h2>
+        <div class="tags" style="margin-top:6px">
+          <span class="tag">${esc(v.state || '')}</span><span class="tag">${esc(v.district || '')}</span>
+          <span class="tag">${esc(v.taluk_name || v.block_name || '')}</span>
+          <span class="tag">LGD ${esc(v.lgd_code || '—')}</span><span class="tag">villageId ${esc(v.site_village_id || '—')}</span>
+          <span class="tag">PIN ${esc(v.pin_code || '—')}</span>
+        </div>
+      </div>
+      <div class="small">${link(src, 'Open source page ↗')}</div>
+    </div>
+    <div class="kpis">${kpi.map(k => `<div class="kpi"><div class="n">${fmt(k[0] ?? 0)}</div><div class="l">${esc(k[1])}</div></div>`).join('')}</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>How to reach (API)</h2>
+      ${reach.length ? `<table><thead><tr><th>kind</th><th>name</th><th>region</th><th>distance</th></tr></thead><tbody>
+        ${reach.map(r => `<tr><td><span class="tag">${esc(r.kind)}</span></td><td>${r.url ? link(r.url, r.name) : esc(r.name)}</td><td>${esc(r.region || '')}</td><td>${r.distance_km != null ? esc(r.distance_km)+' KM' : ''}</td></tr>`).join('')}
+      </tbody></table>` : '<div class="muted small">No reach data captured.</div>'}
+    </div>
+    <div class="card">
+      <h2>Tourist places nearby (API)</h2>
+      ${tourist.length ? `<ul class="small">${tourist.map(t => `<li>${link(t.url, t.name)}</li>`).join('')}</ul>` : '<div class="muted small">None listed.</div>'}
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Wikipedia articles nearby (API)</h2>
+      ${wiki.length ? wiki.map(w => `<div style="margin-bottom:10px"><b>${link(w.url, w.title)}</b><div class="small muted">${esc(w.snippet || '')}</div></div>`).join('') : '<div class="muted small">No wiki snippets.</div>'}
+    </div>
+    <div class="card">
+      <h2>About & History article (API)</h2>
+      ${article ? `<div class="kv"><div class="k">has_content</div><div>${esc(article.has_content ? 'yes' : 'no')}</div></div><pre>${esc(article.text || '')}</pre>` : '<div class="muted small">No article captured.</div>'}
+      <h3>Village Talk (${talks.length})</h3>
+      ${talks.length ? `<ul class="small">${talks.map(t => `<li>${esc(t.text)}</li>`).join('')}</ul>` : '<div class="muted small">No talks/comments on the site for this village.</div>'}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Nearby places — full API list (${nearby.length})</h2>
+    ${nearby.length ? `<div class="scroll"><table><thead><tr><th>#</th><th>name</th><th>type</th><th>address</th><th>distance</th><th>detail</th></tr></thead><tbody>
+      ${nearby.map(p => `<tr><td>${esc(p.ordinal)}</td><td>${esc(p.name)}</td><td>${esc(p.type || '')}</td><td>${esc(p.address || '')}</td><td>${p.distance_km != null ? esc(p.distance_km)+' KM' : ''}</td><td class="small">${p.detail_url ? link(p.detail_url, 'View in Detail') : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="muted small">No nearby places captured.</div>'}
+  </div>
+
+  <div class="card">
+    <h2>Place reviews (${reviews.length})</h2>
+    ${reviews.length ? `<div class="scroll"><table><thead><tr><th>place</th><th>rating</th><th>review</th><th>by</th></tr></thead><tbody>
+      ${reviews.map(r => {
+        const p = (D.places || []).find(x => String(x.place_id) === String(r.place_id));
+        return `<tr><td>${esc(p ? p.name : ('place ' + r.place_id))}</td><td>${esc(r.rating_text || (r.rating != null ? r.rating : ''))}</td><td>${esc(r.text || '')}</td><td>${esc(r.author || '')}</td></tr>`;
+      }).join('')}
+    </tbody></table></div>` : '<div class="muted small">No static reviews found for this village\'s places.</div>'}
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Identity & administration</h2>
+      ${scalarFields.map(f => kv(f[0], f[1])).join('')}
+      <h3>Administration block</h3>
+      ${Object.keys(admin).length ? Object.entries(admin).map(([k, val]) => kv(k, val)).join('') : '<div class="muted small">no admin values</div>'}
+    </div>
+
+    <div class="card">
+      <h2>Culture, politics & reach</h2>
+      ${kv('Languages', arr(x.languages).map(l => `${l.language} ${l.pct}%`).join(', '))}
+      ${kv('Major political parties', arr(x.politics_parties).join(', '))}
+      <h3>National highways</h3>
+      ${arr(x.highways).length ? `<table><thead><tr><th>highway</th><th>distance</th></tr></thead><tbody>${x.highways.map(h => `<tr><td>${esc(h.name)}</td><td>${esc(h.distance_km)} KM</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">none listed</div>'}
+      <h3>Rivers near</h3>
+      ${arr(x.rivers).length ? `<table><thead><tr><th>river</th><th>distance</th></tr></thead><tbody>${x.rivers.map(h => `<tr><td>${esc(h.name)}</td><td>${esc(h.distance_km)} KM</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">none listed</div>'}
+      <h3>Nearby villages</h3>
+      ${arr(x.nearby_villages).length ? `<table><thead><tr><th>village</th><th>distance</th></tr></thead><tbody>${x.nearby_villages.map(h => `<tr><td>${esc(h.name)}</td><td>${esc(h.distance_km)} KM</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">none listed</div>'}
+      ${kv('Nearby cities', arr(x.nearby_cities).join(', '))}
+      ${kv('Border districts', arr(x.borders).join(', '))}
+      ${kv('Surrounded by', arr(x.surrounded_by).map(s => `${s.name} (${s.direction})`).join(', '))}
+      ${kv('Railway stations nearby', arr(x.rail_stations).map(s => s.name + (s.near ? ` (near ${s.near})` : '')).join(', '))}
+      ${kv('Road connectivity towns', arr(x.road_towns).join(', '))}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Census, about & overview</h2>
+    ${kv('Census summary', x.census_summary)}
+    ${Object.keys(obj(x.census)).length ? `<div class="scroll" style="max-height:260px"><table><thead><tr><th>Census parameter</th><th>value</th></tr></thead><tbody>${Object.entries(x.census).map(([k, val]) => `<tr><td>${esc(k)}</td><td>${esc(val)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">no census table on page</div>'}
+    ${x.about ? `<h3>About</h3><pre>${esc(x.about)}</pre>` : ''}
+    ${x.overview ? `<h3>Overview</h3><pre>${esc(x.overview)}</pre>` : ''}
+    ${arr(x.content_links).length ? `<h3>Content links on page</h3><div class="tags">${x.content_links.map(l => `<a class="tag" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>` : ''}
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Polling stations (${(D.polling_stations || []).length})</h2>
+      ${(D.polling_stations || []).length ? `<ol class="small">${D.polling_stations.map(p => `<li>${esc(p.name)}</li>`).join('')}</ol>` : '<div class="muted small">none</div>'}
+    </div>
+    <div class="card">
+      <h2>Government health centres (${(D.health_centres || []).length})</h2>
+      ${(D.health_centres || []).length ? `<ol class="small">${D.health_centres.map(p => `<li>${esc(p.raw || p.name)}</li>`).join('')}</ol>` : '<div class="muted small">none</div>'}
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Colleges near (${colleges.length})</h2>
+      ${colleges.length ? `<table><thead><tr><th>name</th><th>address</th><th>PIN</th><th>post office</th></tr></thead><tbody>${colleges.map(i => `<tr><td>${esc(i.name)}</td><td>${esc(i.address || '')}</td><td>${esc(i.pin || '')}</td><td>${esc(i.post_office || '')}</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">none</div>'}
+    </div>
+    <div class="card">
+      <h2>Schools near (${schools.length})</h2>
+      ${schools.length ? `<table><thead><tr><th>name</th><th>address</th><th>PIN</th><th>post office</th></tr></thead><tbody>${schools.map(i => `<tr><td>${esc(i.name)}</td><td>${esc(i.address || '')}</td><td>${esc(i.pin || '')}</td><td>${esc(i.post_office || '')}</td></tr>`).join('')}</tbody></table>` : '<div class="muted small">none</div>'}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Places / POIs (${(D.places || []).length})</h2>
+    <div class="toolbar">
+      <input type="search" id="poiSearch" placeholder="Filter places by name/address…" value="${esc(poiQuery)}" style="min-width:240px">
+      <div class="tags" id="catChips"></div>
+      <span class="muted small" id="poiCount"></span>
+    </div>
+    <div id="poiTable"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Graph edges (${(D.edges || []).length})</h2>
+      <div class="tags" style="margin-bottom:8px">${Object.entries(edgesByRel).sort((a,b)=>b[1].length-a[1].length).map(([r, es]) => `<span class="tag">${esc(r)} ${es.length}</span>`).join('')}</div>
+      <div class="scroll" style="max-height:420px">
+        <table><thead><tr><th>rel</th><th>dst type</th><th>dst id</th><th>attrs</th></tr></thead><tbody>
+        ${(D.edges || []).map(e => `<tr><td><span class="tag">${esc(e.rel)}</span></td><td>${esc(e.dst_type)}</td><td class="small">${esc(e.dst_id)}</td><td class="small muted">${esc(jsonOr(e.attrs, ''))}</td></tr>`).join('')}
+        </tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Provenance</h2>
+      ${kv('canonical_url', src)} ${kv('requested_url', D.page && D.page.requested_url)}
+      ${kv('entity_type', D.page && D.page.entity_type)} ${kv('fetched_at', D.page && D.page.fetched_at)}
+      ${kv('status', D.page && D.page.status)} ${kv('content_hash', D.page && D.page.content_hash)}
+      ${kv('raw_key', D.page && D.page.raw_key)}
+      ${kv('state_id', D.node && D.node.state_id)} ${kv('district_id', D.node && D.node.district_id)} ${kv('taluk_id', D.node && D.node.taluk_id)}
+      <h3>Listing sections (${(D.listing_sections || []).length})</h3>
+      <div class="tags">${(D.listing_sections || []).map(s => `<span class="tag">${esc(s.section)} ${s.n}</span>`).join('')}</div>
+      <details><summary>All listing rows (${(D.listing_items || []).length})</summary>
+        <div class="scroll" style="max-height:360px"><table><thead><tr><th>section</th><th>ord</th><th>label</th><th>href</th><th>resolved</th><th>raw</th></tr></thead><tbody>
+        ${(D.listing_items || []).map(i => `<tr><td>${esc(i.section)}</td><td>${esc(i.ordinal)}</td><td>${esc(i.label)}</td><td class="small">${i.href ? link(i.href, i.href) : ''}</td><td class="small">${esc(i.resolved_node_id || '')}</td><td class="small muted">${esc(jsonOr(i.raw, ''))}</td></tr>`).join('')}
+        </tbody></table></div>
+      </details>
+    </div>
+  </div>`;
+  renderPoi();
+}
+
+function renderPoi() {
+  if (!current) return;
+  const places = current.places || [];
+  const cats = Array.from(new Set(places.map(p => p.category))).sort();
+  $('#catChips').innerHTML = [`<span class="cat-chip ${poiFilter==='ALL'?'active':''}" data-cat="ALL">all ${places.length}</span>`]
+    .concat(cats.map(c => `<span class="cat-chip ${poiFilter===c?'active':''}" data-cat="${esc(c)}">${esc(c)} ${places.filter(p=>p.category===c).length}</span>`)).join('');
+  $('#catChips').querySelectorAll('.cat-chip').forEach(el => el.onclick = () => { poiFilter = el.dataset.cat; renderPoi(); });
+  const q = poiQuery.toLowerCase();
+  const rows = places.filter(p => (poiFilter === 'ALL' || p.category === poiFilter) &&
+      (!q || String((p.name||'') + ' ' + (p.address||'')).toLowerCase().includes(q)));
+  $('#poiCount').textContent = `${rows.length} shown`;
+  $('#poiTable').innerHTML = rows.length ? `<div class="scroll"><table><thead><tr><th>category</th><th>#</th><th>name</th><th>address</th><th>distance</th><th>phone</th><th>coordinates</th><th>links</th></tr></thead><tbody>
+    ${rows.map(p => {
+      const hasCoords = p.lat != null && p.lng != null;
+      const coords = hasCoords ? `<a href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=16/${p.lat}/${p.lng}" target="_blank" rel="noopener">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</a>` : '';
+      const detail = p.place_id ? `<a href="https://www.onefivenine.com/listing.do?method=viewGGPlace&placeId=${esc(p.place_id)}" target="_blank" rel="noopener">placeId ${esc(p.place_id)}</a>` : '';
+      return `<tr><td><span class="tag">${esc(p.category)}</span></td><td>${esc(p.ordinal)}</td><td>${esc(p.name)}</td><td>${esc(p.address || '')}</td><td>${p.distance_km != null ? esc(p.distance_km)+' KM' : ''}</td><td>${esc(p.phone || '')}</td><td>${coords}</td><td class="small">${detail}${p.detail_url ? ' · detail fetched' : ''}</td></tr>`;
+    }).join('')}
+  </tbody></table></div>` : '<div class="muted small">no places match</div>';
+  const inp = $('#poiSearch');
+  if (inp) inp.oninput = () => { poiQuery = inp.value; renderPoi(); $('#poiSearch').focus(); };
+}
+
+init();
+</script>
+</body>
+</html>

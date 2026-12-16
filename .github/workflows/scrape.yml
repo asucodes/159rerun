@@ -1,0 +1,173 @@
+name: onefivenine scrape
+
+# Sharded scrape using GitHub-hosted runners. Each matrix job = one runner IP.
+# Stages:
+#   villages  -> village pages + 6 per-village APIs (inventories/village-details.txt.gz)
+#   listings  -> town/category listing pages (inventories/place-listings.txt.gz)
+#   places    -> unique place detail pages; built from previous ofn-placeids-* artifacts
+# Artifacts:
+#   ofn-<stage>-<task>          parquet (+ raw gz when keep_raw=true) + place_urls.txt if any
+#   ofn-placeids-<stage>-<task> place_urls.txt only (small; used to build places inventory)
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "villages | listings | places"
+        type: choice
+        options: [villages, listings, places]
+        default: villages
+      start_task:
+        description: "First task id (start_task += task_count per wave)"
+        type: number
+        default: 0
+      task_count:
+        description: "Matrix jobs in this run (max 40 for GitHub Pro)"
+        type: number
+        default: 40
+      chunk_size:
+        description: "URLs per task (villages 1500; listings 5000)"
+        type: number
+        default: 1500
+      rate:
+        description: "Requests/second per runner"
+        type: number
+        default: 1.0
+      keep_raw:
+        description: "Upload raw gz archive in artifacts"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          TASKS: ${{ inputs.task_count }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          n = max(1, min(256, int(os.environ.get('TASKS') or 1)))
+          print("matrix=" + json.dumps(list(range(n))))
+          PY
+
+  prepare_places:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: ${{ inputs.stage == 'places' }}
+        run: pip install requests
+      - if: ${{ inputs.stage == 'places' }}
+        name: Build places inventory from previous place-id artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/ci_prepare_places.py --out places.txt.gz
+      - if: ${{ inputs.stage == 'places' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ofn-places-inventory
+          path: places.txt.gz
+          retention-days: 14
+
+  scrape:
+    needs: [plan, prepare_places]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        idx: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      STAGE: ${{ inputs.stage }}
+      TASK_ID: ${{ inputs.start_task + matrix.idx }}
+      CHUNK: ${{ inputs.chunk_size }}
+      RATE: ${{ inputs.rate }}
+      KEEP_RAW: ${{ inputs.keep_raw }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: ${{ inputs.stage == 'places' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ofn-places-inventory
+          path: .
+      - name: Install
+        run: |
+          pip install -q -r requirements.txt
+      - name: Slice inventory
+        run: |
+          set -euo pipefail
+          mkdir -p work records raw
+          case "$STAGE" in
+            villages) INV=inventories/village-details.txt.gz ;;
+            listings) INV=inventories/place-listings.txt.gz ;;
+            places)   INV=places.txt.gz ;;
+            *) echo "bad stage $STAGE"; exit 1 ;;
+          esac
+          python ci_slice.py --inventory "$INV" --task "$TASK_ID" --chunk "$CHUNK" --out work/urls.txt
+          if [ -s work/urls.txt ]; then echo "FOUND=1" >> "$GITHUB_ENV"; else echo "FOUND=0" >> "$GITHUB_ENV"; fi
+      - name: Fetch pages (continue on partial failures)
+        if: env.FOUND == '1'
+        continue-on-error: true
+        run: |
+          python collect_local.py --urls work/urls.txt --records work/pages.jsonl \
+            --raw-dir raw --workers 4 --rate "$RATE" --max-attempts 5 --cooldown 30
+      - name: Enrich village APIs
+        if: env.FOUND == '1' && env.STAGE == 'villages'
+        continue-on-error: true
+        run: |
+          python enrich_village.py --villages work/pages.jsonl --records work/apis.jsonl \
+            --raw-dir raw --workers 4 --rate "$RATE" --max-attempts 5 --cooldown 30
+      - name: Load + export Parquet
+        if: env.FOUND == '1'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          RECS=(--records work/pages.jsonl)
+          if [ "$STAGE" = "villages" ] && [ -f work/apis.jsonl ]; then RECS+=(--records work/apis.jsonl); fi
+          python load.py "${RECS[@]}" --db job.sqlite
+          python export_parquet.py --db-dir . --out parquet
+      - name: Extract discovered placeIds
+        if: env.FOUND == '1' && env.STAGE != 'places'
+        continue-on-error: true
+        run: |
+          RECS=(--records work/pages.jsonl)
+          if [ "$STAGE" = "villages" ] && [ -f work/apis.jsonl ]; then RECS+=(--records work/apis.jsonl); fi
+          python seed_discovered.py "${RECS[@]}" --out place_urls.txt
+      - name: Prepare artifact dir
+        if: env.FOUND == '1'
+        run: |
+          mkdir -p upload
+          [ -d parquet ] && cp -r parquet upload/ || true
+          [ -f place_urls.txt ] && cp place_urls.txt upload/ || true
+          if [ "$KEEP_RAW" = "true" ] && [ -d raw ]; then cp -r raw upload/; fi
+          ls -R upload | head -40
+      - name: Upload result artifact
+        if: env.FOUND == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ofn-${{ inputs.stage }}-${{ env.TASK_ID }}
+          path: upload/
+          retention-days: 60
+          if-no-files-found: warn
+      - name: Upload place-id artifact
+        if: env.FOUND == '1' && inputs.stage != 'places' && hashFiles('place_urls.txt') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ofn-placeids-${{ inputs.stage }}-${{ env.TASK_ID }}
+          path: place_urls.txt
+          retention-days: 90
+          if-no-files-found: ignore

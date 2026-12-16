@@ -1,0 +1,165 @@
+
+
+
+
+
+
+
+
+
+
+
+<script>
+var ofnPanels = (function () {
+    // One initial read per panel. A user refresh supersedes any pending read.
+    var reads = {};
+
+    function cancel(id) {
+        var read = reads[id];
+        if (!read) return;
+        delete reads[id];
+        if (read.observer) read.observer.disconnect();
+        if (read.xhr) read.xhr.abort();
+    }
+
+    function load(id, url, immediate) {
+        var node = document.getElementById(id);
+        if (!node) return;
+        if (immediate) cancel(id);
+        if (reads[id]) return;
+        var read = reads[id] = {};
+
+        function fetchPanel() {
+            if (reads[id] !== read || read.started) return;
+            read.started = true;
+            if (read.observer) read.observer.disconnect();
+            var xhr = read.xhr = GetXmlHttpObject();
+            if (!xhr) {
+                delete reads[id];
+                return;
+            }
+            xhr.open("POST", url, true);
+            xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+            xhr.timeout = 20000;
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4 || reads[id] !== read) return;
+                read.xhr = null;
+                var html = xhr.responseText;
+                if (xhr.status !== 200 || html.indexOf('<div id="' + id + '"') < 0 ||
+                        html.indexOf('</div><!--' + id + '-->') < 0) {
+                    delete reads[id]; // Allow a later attempt.
+                    return;
+                }
+                applyRetrievedMarkup(html, id);
+            };
+            xhr.send("");
+        }
+
+        if (immediate || !window.IntersectionObserver) {
+            fetchPanel();
+        } else {
+            read.observer = new IntersectionObserver(function (entries) {
+                if (entries.some(function (entry) { return entry.isIntersecting; })) fetchPanel();
+            }, {rootMargin: "200px 0px"});
+            read.observer.observe(node);
+        }
+    }
+
+    return {load: load, cancel: cancel};
+})();
+</script>
+
+
+<script type="text/javascript">
+function postVilageTalk(){
+  var url="/talk.dont?method=postVillageTalk";
+    
+  
+  url=url+"&villageId="+;
+ url=url+"&villageTalk="+document.getElementById("villageTalk").value;
+ //alert(url)
+ 
+ if(document.getElementById("villageTalk").value==null||trim(document.getElementById("villageTalk").value)==''){
+ alert("Please enter Text")
+ return 
+ 
+ }
+ 
+ logedIn=isLoggedIn();
+ if(!logedIn){
+alert("Please Login To Post  Talk");
+smallLoginPopUp();				
+			return;
+			}
+			
+    // retrieveURL(url,"","villageTalks");
+     
+    listVilageTalkHtml()
+
+}
+
+
+function listVilageTalk(){
+ 
+  var url="/talk.dont?method=listVillageTalk";
+    
+   
+  url=url+"&villageId="+;
+     ofnPanels.load("villageTalks", url, false);
+    
+
+}
+    
+    
+function listVilageTalkHtml(){
+  // document.getElementById("villageTalk").style.display = "none"
+
+  var url="/talk.dont?method=listVillageTalk";
+    
+   
+  url=url+"&villageId="+;
+  ofnPanels.cancel("villageTalks");
+  ofnPanels.load("villageTalksHtml", url, true);
+ document.getElementById("villageTalks").textContent = ''
+
+
+}
+
+
+</script>
+
+
+
+
+
+
+<div>
+    <br>
+ <span class="bodytextGreenBig"> Talk</span>
+ <br>
+<span class="bodytextBlack">
+                  Post News or Events about this 
+</span>
+                 <br>
+                <textarea rows="4" cols="25" name="villageTalk" id="villageTalk" ></textarea>
+                
+               <input type="button" value="Post Comment" onClick="javascript:postVilageTalk();" />
+    <input type="button" value="refresh" onClick="javascript:listVilageTalkHtml();" />
+      
+</div>
+
+
+<div id="villageTalks" style="white-space: pre; max-height:250px;overflow:auto;">
+    <span class="bodytextBlack">
+
+
+</div><!--villageTalks-->
+    
+    
+<div id="villageTalksHtml">
+<span class="bodytextBlack">
+<div style="max-height:250px;overflow:auto;">
+
+</div>
+</span>
+</div><!--villageTalksHtml--><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6af5c3fd80e09fe',t:'MTc5NzQ0MTY0Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6af5c3fd80e09fe',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
