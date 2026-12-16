@@ -106,7 +106,7 @@ jobs:
           CHUNK: ${{ inputs.chunk_size }}
           PLACES_TOTAL: ${{ needs.prepare_places.outputs.places_total }}
         run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
           import gzip, json, math, os
           stage = os.environ.get("STAGE", "villages")
           start = int(float(os.environ.get("START_TASK") or 0))
@@ -125,16 +125,21 @@ jobs:
           total_tasks = math.ceil(total_urls / chunk) if total_urls else 0
           count = max(0, min(tasks, total_tasks - start))
           matrix = list(range(start, start + count))
-          print(f"matrix={json.dumps(matrix, separators=(',', ':'))}")
-          print(f"count={count}")
-          print(f"total_tasks={total_tasks}")
-          print(f"next_start={start + count}")
-          print(f"total_urls={total_urls}", file=os.sys.stderr)
+          out = {
+              "matrix": json.dumps(matrix, separators=(",", ":")),
+              "count": str(count),
+              "total_tasks": str(total_tasks),
+              "next_start": str(start + count),
+          }
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              for k, v in out.items():
+                  f.write(f"{k}={v}\n")
+          print(json.dumps({**out, "total_urls": total_urls}), flush=True)
           PY
 
   scrape:
     needs: [plan, prepare_places]
-    if: ${{ needs.plan.outputs.count != '0' }}
+    if: ${{ fromJSON(needs.plan.outputs.count) > 0 }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
