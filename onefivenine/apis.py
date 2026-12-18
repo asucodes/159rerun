@@ -144,21 +144,45 @@ def parse_weather(html_text: str, url: str, village_id=None) -> dict:
 
 
 # ---------------------------------------------------------------- village talk
+_TALK_NOISE = ("Talk", "Post News or Events about this")
+_TALK_BREAK = re.compile(r"<br\s*/?>\s*<br\s*/?>", re.I)
+
+
+def _talk_comments(box, split_markup: bool) -> list:
+    """One string per comment, author included ("... by someone").
+
+    villageTalksHtml separates comments with <br><br> and puts line breaks inside
+    a comment (before the author link, or in the user's own text), so it is split
+    on the markup. villageTalks has no <br>; there comments are separated by a
+    blank line.
+    """
+    if split_markup:
+        raw = html.tostring(box, encoding="unicode", with_tail=False)
+        chunks = [html.fragment_fromstring(c, create_parent="div").text_content()
+                  for c in _TALK_BREAK.split(raw)]
+    else:
+        chunks = re.split(r"\n\s*\n", box.text_content())
+    out = []
+    for c in chunks:
+        t = _norm(c)
+        if t and t not in _TALK_NOISE:
+            out.append(t)
+    return out
+
+
 def parse_talk(html_text: str, url: str, village_id=None) -> dict:
     doc = _doc(html_text)
     vid = _village_id(doc, url, village_id)
+    # The page carries the same comments twice, in sibling divs villageTalks and
+    # villageTalksHtml. Reading both stored every comment twice, so use the first
+    # one that has any.
     comments = []
-    for sel in ("//div[@id='villageTalksHtml']", "//div[@id='villageTalks']"):
+    for sel, split_markup in (("//div[@id='villageTalksHtml']", True),
+                              ("//div[@id='villageTalks']", False)):
         for box in doc.xpath(sel):
-            txt = _norm(box.text_content())
-            if not txt:
-                continue
-            for line in re.split(r"\s{2,}|\n", box.text_content()):
-                t = _norm(line)
-                if t and t not in ("Talk", "Post News or Events about this"):
-                    comments.append(t)
-            if not comments and txt not in ("Talk", "Post News or Events about this"):
-                comments.append(txt)
+            comments += _talk_comments(box, split_markup)
+        if comments:
+            break
     # de-dup consecutive
     dedup = []
     for c in comments:

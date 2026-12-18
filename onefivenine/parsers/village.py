@@ -491,8 +491,10 @@ def parse_village_detail(html_text: str, url: str) -> dict:
             elevation_m = int(elevation_m)
 
     def strip_suffix(v, suffix):
+        # A blank field on the page still carries the suffix ("parliamentary
+        # constituency" with no name in front), so the suffix may be the whole value.
         v = _norm(v)
-        return re.sub(rf"\s+{re.escape(suffix)}\s*$", "", v, flags=re.I).strip()
+        return re.sub(rf"(?:^|\s+){re.escape(suffix)}\s*$", "", v, flags=re.I).strip()
 
     assembly = strip_suffix(top.get("assembly constituency", ""), "assembly constituency") or None
     parliament = strip_suffix(top.get("lok sabha constituency", ""), "parliamentary constituency") or None

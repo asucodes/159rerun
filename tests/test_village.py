@@ -206,3 +206,16 @@ def test_village_page_without_lgd_code_is_not_empty():
     assert vd["district"] == "Kanpur Dehat"
     assert vd["state"] == "Uttar Pradesh"
     assert vd["lgd_code"] is None
+
+
+def test_blank_constituency_names_are_none():
+    # Some Arunachal pages leave the constituency name empty, so the link text is
+    # only the suffix. That used to come through as the literal suffix string.
+    fixture = "village_alalpur.html"
+    html = (PAGES / fixture).read_text(encoding="utf-8")
+    html = html.replace("Belaganj assembly constituency", "assembly constituency")
+    html = html.replace("Gaya parliamentary constituency", "parliamentary constituency")
+    res = parse_page("village_detail", html, INDEX[fixture]["final_url"])
+    vd = next(d for _, d in res["records"] if d.get("_table") == "village_detail")
+    assert vd["assembly_constituency"] is None
+    assert vd["parliament_constituency"] is None

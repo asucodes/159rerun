@@ -111,3 +111,62 @@ def test_village_api_urls():
                      "village_reach", "village_wiki", "village_article"]
     assert any("/india/dont/articles/villages/Gaya/Belaganj/Alalpur/About-History" in u for _, u, _ in urls)
     assert apis.review_url("1285692").endswith("productId=1285692&productType=GPlace")
+
+
+# Same layout as a real talk page: the comments appear in two sibling divs, and
+# inside villageTalksHtml each comment spans several lines before its <br><br>.
+_TALK_TWO_DIVS = """<html><body>
+<div id="villageTalks" style="white-space: pre;">
+    <span class="bodytextBlack">
+
+First comment about the paddy fields by <a href="#">person_a</a>
+    
+Second comment
+spread over
+lines by <a href="#">person_b</a>
+    
+
+</div><!--villageTalks-->
+<div id="villageTalksHtml">
+<span class="bodytextBlack">
+<div style="max-height:250px;overflow:auto;">
+
+First comment about the paddy fields by 
+
+<a href="/loginRegister.dont?method=viewProfilePublic&userId=1" rel="nofollow">
+<I>person_a </I>
+</a>
+ <br><br>
+
+Second comment
+spread over
+lines by 
+
+<a href="/loginRegister.dont?method=viewProfilePublic&userId=2" rel="nofollow">
+<I>person_b </I>
+</a>
+ <br><br>
+
+</div>
+</span>
+</div><!--villageTalksHtml-->
+</body></html>"""
+
+_TALK_EXPECTED = [
+    "First comment about the paddy fields by person_a",
+    "Second comment spread over lines by person_b",
+]
+
+
+def test_talk_reads_each_comment_once():
+    u = "https://www.onefivenine.com/talk.dont?method=listVillageTalk&villageId=1"
+    res = apis.parse_talk(_TALK_TWO_DIVS, u, village_id="1")
+    assert [d["text"] for _, d in res["records"]] == _TALK_EXPECTED
+    assert [d["ordinal"] for _, d in res["records"]] == [1, 2]
+
+
+def test_talk_falls_back_to_plain_div():
+    without_html_div = _TALK_TWO_DIVS.split('<div id="villageTalksHtml">')[0] + "</body></html>"
+    u = "https://www.onefivenine.com/talk.dont?method=listVillageTalk&villageId=1"
+    res = apis.parse_talk(without_html_div, u, village_id="1")
+    assert [d["text"] for _, d in res["records"]] == _TALK_EXPECTED
