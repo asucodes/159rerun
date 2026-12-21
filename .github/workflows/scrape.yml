@@ -71,8 +71,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ inputs.stage }}" = "places" ]; then
-            pip install -q requests
-            python scripts/ci_prepare_places.py --out places.txt.gz
+            if [ -f inventories/places.txt.gz ]; then
+              cp inventories/places.txt.gz places.txt.gz
+            else
+              pip install -q requests
+              python scripts/ci_prepare_places.py --out places.txt.gz
+            fi
             echo "places_total=$(gzip -dc places.txt.gz | wc -l | tr -d ' ')" >> "$GITHUB_OUTPUT"
           else
             echo "places_total=0" >> "$GITHUB_OUTPUT"
