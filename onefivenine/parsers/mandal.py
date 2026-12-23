@@ -295,6 +295,75 @@ def _parse_nearby(all_text, taluk_id, page_url, add_edge):
     return out
 
 
+
+# SVG map on mandal pages (2026 layout): class "<role> t-<level>" on each path.
+MAP_KINDS = {
+    ("seg", "village"): "village",
+    ("focus", "mandal"): "mandal",
+    ("ctx", "mandal"): "neighbour_mandal",
+    ("outer", "district"): "district_outline",
+    ("outer", "state"): "state_outline",
+}
+
+
+def _parse_map(doc, page_url):
+    """One map_shape record per drawn shape, with its label position if any.
+
+    Coordinates stay in the SVG's own viewBox: the map is a projection of real
+    boundaries, so they need fitting to geography before use as lat/lng."""
+    svg = next(iter(doc.xpath("//svg[contains(concat(' ', @class, ' '), ' smap ')]")), None)
+    if svg is None:
+        return []
+    viewbox = svg.get("viewBox") or svg.get("viewbox")
+
+    def link_of(el):
+        for anc in el.iterancestors():
+            if anc.tag == "a":
+                href = anc.get("href") or anc.get("xlink:href")
+                if href:
+                    title = anc.find("title")
+                    name = _norm(title.text_content()) if title is not None else None
+                    return canonical_url(absolute_url(page_url, href)), name
+            if anc is svg:
+                break
+        return None, None
+
+    labels = {}
+    for t in svg.iter("text"):
+        cls = (t.get("class") or "").split()
+        if cls and cls[0] in ("seg-label", "ctx-label"):
+            target, _ = link_of(t)
+            key = target or _norm(t.text_content())
+            try:
+                labels.setdefault(key, (float(t.get("x")), float(t.get("y")), _norm(t.text_content())))
+            except (TypeError, ValueError):
+                pass
+    out = []
+    seen = set()
+    for n, pth in enumerate(svg.iter("path")):
+        cls = (pth.get("class") or "").split()
+        if len(cls) < 2 or not cls[1].startswith("t-"):
+            continue
+        kind = MAP_KINDS.get((cls[0], cls[1][2:]))
+        if kind is None:
+            continue
+        target, name = link_of(pth)
+        if kind == "mandal":
+            target = canonical_url(page_url)
+        lab = labels.get(target) or (None, None, None)
+        if name:
+            name = re.sub(r"\s+(village|mandal|tehsil|taluk|block)$", "", name, flags=re.I)
+        name = name or lab[2]
+        key = target or f"{kind}#{n}"
+        rid = f"map_shape:{canonical_path(page_url)}:{kind}:{key}"
+        if rid in seen:
+            rid = f"{rid}#{n}"
+        seen.add(rid)
+        out.append(records.domain_record(
+            "map_shape", rid, page_url=canonical_url(page_url), kind=kind, target_url=target,
+            name=name, path=pth.get("d"), label_x=lab[0], label_y=lab[1], viewbox=viewbox))
+    return out
+
 @register("mandal")
 def parse_mandal(html_text: str, url: str) -> dict:
     doc = html.document_fromstring(html_text)
@@ -573,8 +642,12 @@ def parse_mandal(html_text: str, url: str) -> dict:
         listing.append((lr, ld))
     counts["tourist_places"] = len(seen_tour)
 
-    # assemble records: nodes, edges, listing rows
-    out_records = list(nodes.values()) + list(edges.values()) + listing
+    shapes = _parse_map(doc, page_url)
+    counts["map_shapes"] = len(shapes)
+    counts["map_village_shapes"] = sum(1 for _, d in shapes if d["kind"] == "village")
+
+    # assemble records: nodes, edges, listing rows, map shapes
+    out_records = list(nodes.values()) + list(edges.values()) + listing + shapes
     counts["geo_node"] = len(nodes)
     counts["geo_edge"] = len(edges)
     counts["listing_item"] = len(listing)

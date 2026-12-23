@@ -68,7 +68,7 @@ KINDS = {
 # (it answers unknown URLs with 200 and a generic page).
 MUST_CONTAIN = {
     "census_village": "Census Parameter",
-    "village": "Village Name",
+    "village": ("Village Name", "Town Name"),
 }
 
 
@@ -454,7 +454,7 @@ def cmd_crawl(args):
             html = r.text
             marker = MUST_CONTAIN.get(kind)
             kids = child_links(kind, url, html, args.with_lgd)
-            if (marker and marker not in html) or (kind in ("census_district", "census_subdistrict") and not kids):
+            if (marker and not any(m in html for m in ((marker,) if isinstance(marker, str) else marker))) or (kind in ("census_district", "census_subdistrict") and not kids):
                 status, note = "empty", "soft 404 / no expected content"
             else:
                 status, note = "done", None

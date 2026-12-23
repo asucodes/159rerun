@@ -153,6 +153,14 @@ CREATE TABLE IF NOT EXISTS subdistrict_population (
 );
 CREATE INDEX IF NOT EXISTS idx_subdistrict_cd ON subdistrict_population(census_district_id);
 
+-- shapes drawn on a mandal page's SVG map, in that map's own coordinates (viewbox);
+-- not lat/lng: they have to be fitted to real boundaries before they are geographic
+CREATE TABLE IF NOT EXISTS map_shape (
+  id TEXT PRIMARY KEY, page_url TEXT, kind TEXT, target_url TEXT, name TEXT,
+  path TEXT, label_x REAL, label_y REAL, viewbox TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_map_shape_target ON map_shape(target_url);
+
 CREATE TABLE IF NOT EXISTS village_detail (
   id TEXT PRIMARY KEY,
   village_id TEXT, site_village_id TEXT, name TEXT, local_name TEXT,
@@ -247,6 +255,7 @@ DOMAIN_COLUMNS = {
     "bus_stop": ["id", "route_id", "seq", "name", "stage_id", "stage_url", "role"],
     "district_totals": ["id", "census_district_id", "node_id", "district_name", "state_name", "total_population", "total_male", "total_female", "rural_population", "rural_male", "rural_female", "urban_population", "urban_male", "urban_female", "source_url"],
     "subdistrict_population": ["id", "census_district_id", "node_id", "name", "district_name", "state_name", "total_population", "houses", "source_url"],
+    "map_shape": ["id", "page_url", "kind", "target_url", "name", "path", "label_x", "label_y", "viewbox"],
 }
 
 JSON_FIELDS = {"attrs", "raw", "extra"}
@@ -521,7 +530,7 @@ class Loader:
         core = ["admin", "about", "overview", "census_summary", "census", "languages",
                 "politics_parties", "highways", "rivers", "nearby_villages", "nearby_cities",
                 "borders", "surrounded_by", "rail_stations", "road_towns", "polling_stations",
-                "health_centres", "content_links"]
+                "health_centres", "content_links", "page_label", "identity"]
         extra = {k: d[k] for k in core if k in d}
         self.conn.execute(
             """INSERT OR REPLACE INTO village_detail
@@ -705,6 +714,7 @@ class Loader:
     def _load_bus_stop(self, d): self._load_domain("bus_stop", d)
     def _load_district_totals(self, d): self._load_domain("district_totals", d)
     def _load_subdistrict_population(self, d): self._load_domain("subdistrict_population", d)
+    def _load_map_shape(self, d): self._load_domain("map_shape", d)
 
 
 def qa(conn: sqlite3.Connection):

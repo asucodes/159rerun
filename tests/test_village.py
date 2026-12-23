@@ -219,3 +219,89 @@ def test_blank_constituency_names_are_none():
     vd = next(d for _, d in res["records"] if d.get("_table") == "village_detail")
     assert vd["assembly_constituency"] is None
     assert vd["parliament_constituency"] is None
+
+
+def test_town_name_page_parses_as_village():
+    """Circle HQs and census towns use the village page with "Town Name" instead
+    of "Village Name". They used to be dropped as soft 404s."""
+    html = '''<html><head><title>Sampletown Town, Somedistrict District, Somestate</title></head><body>
+    <input type="hidden" name="villageId" value="1234567" />
+    <div class="boxinside2"><span class="bodytextGreenBold">Town Name :</span> Sampletown ( सैंपलटाउन ) <br>
+    <span class="bodytextGreenBold">LGD Code</span> : 999999<br>
+    <span class="bodytextGreenBold">District</span> : Somedistrict<br>
+    <span class="bodytextGreenBold">State</span> : Somestate<br></div>
+    <div class="lgd-admin"><div class="lgd-admin-title">Administration</div></div></body></html>'''
+    url = "https://www.onefivenine.com/india/villages/Somedistrict/Somecircle/Sampletown"
+    res = parse_page("village_detail", html, url)
+    assert res["status"] == "ok", res.get("reason")
+    vd = next(d for _, d in res["records"] if d.get("_table") == "village_detail")
+    assert vd["name"] == "Sampletown"
+    assert vd["local_name"] == "सैंपलटाउन"
+    assert vd["lgd_code"] == "999999"
+    assert vd["page_label"] == "town"
+
+
+def test_village_page_label_is_village():
+    res, by_id = _parse("village_alalpur.html")
+    vd = next(d for d in by_id.values() if d.get("_table") == "village_detail")
+    assert vd["page_label"] == "village"
+
+
+def test_locality_name_page_parses_with_label():
+    html = '''<html><head><title>Sector 99 Locality, Somedistrict District, Somestate</title></head><body>
+    <input type="hidden" name="villageId" value="7654321" />
+    <div class="boxinside2"><span class="bodytextGreenBold">Locality Name :</span> Sector 99 <br>
+    <span class="bodytextGreenBold">District</span> : Somedistrict<br>
+    <span class="bodytextGreenBold">State</span> : Somestate<br></div>
+    <p>Nearby: see Village Name lookup</p></body></html>'''
+    url = "https://www.onefivenine.com/india/villages/Somedistrict/Somedistrict/Sector-99"
+    res = parse_page("village_detail", html, url)
+    assert res["status"] == "ok", res.get("reason")
+    vd = next(d for _, d in res["records"] if d.get("_table") == "village_detail")
+    assert vd["name"] == "Sector 99"
+    assert vd["page_label"] == "locality"
+
+
+def test_blank_sarpanch_does_not_take_next_label():
+    # A blank Sarpanch row followed by the PIN lookup form used to store
+    # "PinCode :" as the sarpanch's name (about 200k villages nationally).
+    html = '''<html><head><title>Someplace Village, Somedistrict District, Somestate</title></head><body>
+    <input type="hidden" name="villageId" value="1111111" />
+    <div class="boxinside2"><span class="bodytextGreenBold">Village Name :</span> Someplace <br>
+    <span class="bodytextGreenBold">District</span> : Somedistrict<br>
+    <span class="bodytextGreenBold">State</span> : Somestate<br>
+    <span class="bodytextGreenBold">Sarpanch Name</span> : <br>
+    Update Sarpanch Name<br>
+    Enter Sarpanch Name : <br>
+    Update<br>
+    Enter Pin Code<br>
+    Enter Pin code or Post Office Name<br>
+    PinCode : <br>
+    Post Office Name : <br>
+    Retrieve<br></div></body></html>'''
+    url = "https://www.onefivenine.com/india/villages/Somedistrict/Someblock/Someplace"
+    res = parse_page("village_detail", html, url)
+    vd = next(d for _, d in res["records"] if d.get("_table") == "village_detail")
+    assert not vd["sarpanch"], vd["sarpanch"]
+
+
+def test_city_page_and_parent_city_row_on_locality():
+    city = '''<html><head><title>Bigcity (बिगसिटी) City, Bigcity District, Somestate</title></head><body>
+    <input type="hidden" name="villageId" value="2222222" />
+    <div class="boxinside2"><span class="bodytextGreenBold">City Name :</span> Bigcity ( बिगसिटी ) <br>
+    <span class="bodytextGreenBold">City Name</span> : Bigcity<br>
+    <span class="bodytextGreenBold">District</span> : Bigcity<br></div></body></html>'''
+    res = parse_page("village_detail", city, "https://www.onefivenine.com/india/villages/Bigcity/Bigcity/Bigcity")
+    assert res["status"] == "ok", res.get("reason")
+    vd = next(d for _, d in res["records"] if d.get("_table") == "village_detail")
+    assert (vd["name"], vd["page_label"]) == ("Bigcity", "city")
+
+    loc = '''<html><head><title>Sector 7 Locality, Bigcity District, Somestate</title></head><body>
+    <input type="hidden" name="villageId" value="3333333" />
+    <div class="boxinside2"><span class="bodytextGreenBold">Locality Name :</span> Sector 7 <br>
+    <span class="bodytextGreenBold">City Name</span> : Bigcity<br>
+    <span class="bodytextGreenBold">District</span> : Bigcity<br></div></body></html>'''
+    res = parse_page("village_detail", loc, "https://www.onefivenine.com/india/villages/Bigcity/Bigcity/Sector-7")
+    vd = next(d for _, d in res["records"] if d.get("_table") == "village_detail")
+    assert (vd["name"], vd["page_label"]) == ("Sector 7", "locality")
+    assert vd["identity"]["city_name"] == "Bigcity"

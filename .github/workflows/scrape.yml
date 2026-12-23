@@ -116,8 +116,12 @@ jobs:
           if stage == "places":
               total_urls = int(float(os.environ.get("PLACES_TOTAL") or 0))
           else:
-              path = ("inventories/village-details.txt.gz" if stage == "villages"
-                      else "inventories/place-listings.txt.gz")
+              if stage == "villages":
+                  path = "inventories/village-details-2026.txt.gz"
+                  if not os.path.exists(path):
+                      path = "inventories/village-details.txt.gz"
+              else:
+                  path = "inventories/place-listings.txt.gz"
               with gzip.open(path, "rt", encoding="utf-8") as f:
                   for line in f:
                       if line.strip() and not line.startswith("#"):
@@ -182,7 +186,8 @@ jobs:
         run: |
           set -euo pipefail
           case "$STAGE" in
-            villages) INV=inventories/village-details.txt.gz ;;
+            villages) INV=inventories/village-details.txt.gz
+                      [ -f inventories/village-details-2026.txt.gz ] && INV=inventories/village-details-2026.txt.gz ;;
             listings) INV=inventories/place-listings.txt.gz ;;
             places)   INV=places.txt.gz ;;
             *) echo "bad stage $STAGE"; exit 1 ;;

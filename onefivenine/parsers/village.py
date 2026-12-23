@@ -108,25 +108,43 @@ def _lines_with_breaks(el) -> list[str]:
     return [_norm(x) for x in raw.split("\n") if _norm(x)]
 
 
+NAME_LABELS = ("Village Name", "Town Name", "Locality Name", "City Name")
+# the tehsil level goes by these names depending on the state, most common first
+TALUK_LABELS = ("taluk name", "tehsil name", "taluka name", "mandal name", "circle name", "sub-division name")
+# identity rows kept as-is under extra.identity
+IDENTITY_EXTRA = ("main village name", "alternate village name", "commodities prices",
+                  "region", "ward", "urban local body", "municipality", "city name")
+
+
 def _parse_top_box(doc) -> dict:
     """Label : value lines from the identity box."""
     container = None
     # Some villages no longer show an LGD Code row; the identity box still
     # always starts with "Village Name", so do not require LGD Code here.
+    # Circle headquarters and census towns use the same page with "Town Name"
+    # (seen in Arunachal: Walong, Hayuliang), and city streets/colonies use it
+    # with "Locality Name"; both are read as the name and kept in page_label.
+    label = NAME_LABELS[0]
     for el in doc.xpath("//div[contains(@class,'boxinside2')]"):
-        if "Village Name" in el.text_content():
-            container = el
+        txt = el.text_content()
+        found = next((lb for lb in NAME_LABELS if lb in txt), None)
+        if found:
+            container, label = el, found
             break
     if container is None:
-        # fallback: nearest ancestor of the Village Name label
-        sp = doc.xpath("//*[contains(normalize-space(),'Village Name')]")
+        # no identity box div: take whichever label the page uses anywhere
+        label = next((lb for lb in NAME_LABELS
+                      if doc.xpath(f"//*[contains(normalize-space(),'{lb}')]")), NAME_LABELS[0])
+    if container is None:
+        # fallback: nearest ancestor of the name label
+        sp = doc.xpath(f"//*[contains(normalize-space(),'{label}')]")
         for s in sp:
             p = s
             for _ in range(6):
                 p = p.getparent()
                 if p is None:
                     break
-                if "Village Name" in p.text_content() and len(p.text_content()) < 8000:
+                if label in p.text_content() and len(p.text_content()) < 8000:
                     container = p
                     break
             if container is not None:
@@ -134,11 +152,17 @@ def _parse_top_box(doc) -> dict:
     labels = {}
     if container is None:
         return labels
-    KNOWN = ("village name", "lgd code", "block name", "taluk name", "tehsil name",
+    KNOWN = ("village name", "town name", "locality name", "city name", "lgd code", "block name", "taluk name", "tehsil name",
              "district", "state", "division", "elevation / altitude",
              "telephone code / std code", "assembly constituency", "assembly mla",
              "lok sabha constituency", "parliament mp", "sarpanch name", "pin code",
-             "post office name", "grama panchayat", "gram panchayat")
+             "post office name", "grama panchayat", "gram panchayat",
+             # state-specific names for the tehsil level and the panchayat
+             "taluka name", "mandal name", "circle name", "sub-division name",
+             "village panchayat", "gaon panchayat",
+             # extra identity rows seen in the 2026 layout
+             "main village name", "alternate village name", "commodities prices",
+             "region", "ward", "urban local body", "municipality")
     ACTION_NOISE = re.compile(
         r"^(?:update sarpanch name|enter sarpanch name|update|correct the location.*|"
         r"correct pin code.*|enter pin code.*|retrieve|map of .*|confirm)$", re.I)
@@ -152,6 +176,11 @@ def _parse_top_box(doc) -> dict:
             continue
         key = _norm(m.group(1)).lower()
         val = _norm(m.group(2))
+        if key in ("town name", "locality name", "city name") and "village name" not in labels:
+            # the first name row is the page's own name; a later "City Name" row
+            # on a locality page names its parent city and is kept as city_name
+            labels["_page_label"] = key.split()[0]
+            key = "village name"
         if key in KNOWN:
             if not val:
                 # value may be on following line(s) until the next label/action line
@@ -160,12 +189,14 @@ def _parse_top_box(doc) -> dict:
                 while j < len(lines):
                     nxt = lines[j]
                     nm = re.match(r"^\s*([A-Za-z /()]+?)\s*:", nxt)
-                    if nm and _norm(nm.group(1)).lower() in KNOWN:
-                        break
-                    if ACTION_NOISE.match(nxt) or (nm and _norm(nm.group(1)).lower() not in KNOWN
-                                                    and _norm(nm.group(1)).lower().startswith(("enter", "update"))):
+                    nkey = _norm(nm.group(1)).lower() if nm else ""
+                    if ACTION_NOISE.match(nxt) or nkey.startswith(("enter", "update")):
                         j += 1
                         continue
+                    if nm:
+                        # any other "Label :" line ends the value; a blank Sarpanch row used
+                        # to swallow the form's "PinCode :" label as the sarpanch's name
+                        break
                     # local-script continuation for village name, otherwise stop at first value line
                     extra.append(nxt)
                     if key not in ("village name",):
@@ -179,8 +210,8 @@ def _parse_top_box(doc) -> dict:
                 i += 1
             if key not in labels or val:
                 labels[key] = val
-            if key == "post office name" and labels.get(key):
-                break
+            # no early stop at Post Office Name: rows like "Alternate Village Name"
+            # come after the PIN lookup form in the 2026 layout
         else:
             i += 1
     return labels
@@ -477,7 +508,11 @@ def parse_village_detail(html_text: str, url: str) -> dict:
 
     lgd_code = top.get("lgd code") or None
     block_name = top.get("block name") or None
-    taluk_name_field = top.get("taluk name") or top.get("tehsil name") or None
+    taluk_label = next((k for k in TALUK_LABELS if top.get(k)), None)
+    taluk_name_field = top.get(taluk_label) if taluk_label else None
+    identity = {k.replace(" ", "_"): top[k] for k in IDENTITY_EXTRA if top.get(k)}
+    if taluk_label:
+        identity["taluk_label"] = taluk_label
     if block_name and not taluk_name:
         taluk_name = block_name
     if taluk_name_field and not taluk_name:
@@ -503,7 +538,8 @@ def parse_village_detail(html_text: str, url: str) -> dict:
     sarpanch = top.get("sarpanch name") or None
     pin_code = top.get("pin code") or None
     post_office = top.get("post office name") or None
-    gram_panchayat = top.get("grama panchayat") or top.get("gram panchayat") or None
+    gram_panchayat = (top.get("grama panchayat") or top.get("gram panchayat")
+                      or top.get("village panchayat") or top.get("gaon panchayat") or None)
     if gram_panchayat:
         gram_panchayat = re.sub(r"\s+GRAMA?\s+PANCHAYAT\s*$", "", gram_panchayat, flags=re.I).strip() or gram_panchayat
     std_code = top.get("telephone code / std code") or None
@@ -760,6 +796,8 @@ def parse_village_detail(html_text: str, url: str) -> dict:
         parliament_constituency=parliament, mp=mp, sarpanch=sarpanch,
         pin_code=pin_code, post_office=post_office,
         gram_panchayat=gram_panchayat, admin=admin or {},
+        page_label=top.get("_page_label", "village"),
+        identity=identity,
         about=about_text, overview=overview_text,
         census_summary=census_summary, census=census or {},
         languages=languages, politics_parties=politics_parties,

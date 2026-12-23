@@ -166,3 +166,37 @@ def test_registry_dispatch(fixture):
     html = (PAGES / fixture).read_text(encoding="utf-8")
     res = parse_page("mandal", html, url)
     assert res["counts"]["geo_node"] > 0
+
+
+MAP_PAGE = '''<html><head><title>Somemandal Mandal</title></head><body>
+<h3>List Of Localities in Somemandal</h3>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="smap" viewBox="0 0 480 462">
+<path class="outer t-district" d="M0 0L480 0 480 462Z"/>
+<path class="focus t-mandal" d="M10 10L100 10 100 100Z"/>
+<a href="/india/villages/Somedistrict/Somemandal/Alpha" xlink:href="/india/villages/Somedistrict/Somemandal/Alpha"><title>Alpha village</title><path class="seg t-village" d="M10 10L50 10 50 50Z"/></a>
+<a href="/india/villages/Somedistrict/Somemandal/Alpha"><text class="seg-label t-village" x="30.5" y="25">Alpha</text></a>
+<a href="/india/villages/Somedistrict/Somemandal/Beta"><title>Beta village</title><path class="seg t-village" d="M50 10L100 10 100 50Z"/></a>
+<a href="/india/villag/Somedistrict/Othermandal"><path class="ctx t-mandal" d="M100 10L200 10 200 100Z"/></a>
+<a href="/india/villag/Somedistrict/Othermandal"><text class="ctx-label" x="150" y="50">Othermandal</text></a>
+<text class="smap-credit" x="474" y="456">onefivenine.com</text>
+</svg></body></html>'''
+
+
+def test_mandal_map_shapes_and_localities_heading():
+    from onefivenine.parsers import parse_page
+    url = "https://www.onefivenine.com/india/villag/Somedistrict/Somemandal"
+    res = parse_page("mandal", MAP_PAGE, url)
+    assert res["status"] == "ok", res.get("reason")
+    shapes = [d for _, d in res["records"] if d.get("_table") == "map_shape"]
+    by_kind = Counter(d["kind"] for d in shapes)
+    assert by_kind == {"village": 2, "mandal": 1, "neighbour_mandal": 1, "district_outline": 1}
+    alpha = next(d for d in shapes if d["name"] == "Alpha")
+    assert alpha["target_url"].endswith("/india/villages/Somedistrict/Somemandal/Alpha")
+    assert (alpha["label_x"], alpha["label_y"]) == (30.5, 25.0)
+    assert alpha["viewbox"] == "0 0 480 462"
+    assert alpha["path"].startswith("M10 10")
+    beta = next(d for d in shapes if d["name"] == "Beta")
+    assert beta["label_x"] is None
+    other = next(d for d in shapes if d["kind"] == "neighbour_mandal")
+    assert other["label_x"] == 150.0
+    assert len({d["id"] for d in shapes}) == len(shapes)

@@ -15,7 +15,7 @@ REGISTRY = {}
 
 # All regexes for a type must match the visible page text (case-insensitive).
 STRUCTURE_MARKERS = {
-    "mandal": [r"List Of Villages in "],
+    "mandal": [r"List Of (?:Villages|Localities) in "],  # urban mandals say "Localities"
     "pin": [r"\d{6}\s+Pin Code"],
     "school_list": [r"(?:List of (?:Schools|Colleges) In |There are No (?:schools|colleges) Added)"],
     "mandal_school_list": [r"(?:List of (?:Schools|Colleges) In |There are No (?:schools|colleges) Added)"],
@@ -26,7 +26,7 @@ STRUCTURE_MARKERS = {
     "census_district": [r"District Population", r"sub districts"],
     "state_page": [r"List Of Districts in "],
     "district_page": [r"List Of Taluks in "],
-    "village_detail": [r"Village Name"],
+    "village_detail": [r"(?:Village|Town|Locality|City) Name"],  # HQ/census towns: "Town", streets: "Locality", cities: "City"
     "place_listing": [r"\bKM\s+distance"],
     "place_detail": [r"Post Review"],
     "rail_station": [r"Railway Station", r"Time table"],
