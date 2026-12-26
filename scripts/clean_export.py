@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sqlite3
 import sys
 from pathlib import Path
@@ -76,7 +77,7 @@ def q(name: str) -> str:
     return '"' + name.replace('"', '""') + '"'
 
 
-def clean_table(con, src: Path, dst: Path, pk: list, table: str = "") -> dict:
+def clean_table(con, src: Path, dst: Path, pk: list, table: str = "", chunk_rows: int = 0) -> dict:
     s = str(src).replace("'", "''")
     cols = [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{s}')").fetchall()]
     before = con.execute(f"SELECT COUNT(*) FROM read_parquet('{s}')").fetchone()[0]
@@ -98,21 +99,49 @@ def clean_table(con, src: Path, dst: Path, pk: list, table: str = "") -> dict:
 
     if pk:
         order = [f"t.{c} DESC NULLS LAST" for c in ("last_seen_at", "fetched_at", "seen_at") if c in cols]
-        order.append("to_json(t)::VARCHAR")  # deterministic among exact ties
+        if table == "place" and "lat" in cols:
+            # keep the geocoded row: village-page previews have no coordinates
+            order.insert(0, "CASE WHEN t.lat IS NULL THEN 1 ELSE 0 END")
+        large = bool(chunk_rows and before > chunk_rows)
+        if (not large) or (not order):
+            order.append("to_json(t)::VARCHAR")  # deterministic among exact ties
         part = ", ".join(f"t.{q(c)}" for c in pk)
-        sql = f"""
+
+        def build_sql(where: str = "") -> str:
+            return f"""
             SELECT * EXCLUDE (_rn) FROM (
               SELECT {", ".join(select)},
                      row_number() OVER (PARTITION BY {part} ORDER BY {", ".join(order)}) AS _rn
               FROM read_parquet('{s}') t
+              {where}
               WINDOW w AS (PARTITION BY {part})
             ) WHERE _rn = 1
             ORDER BY {", ".join(q(c) for c in pk)}"""
+
+        d = str(dst).replace("'", "''")
+        if large:
+            # Dedupe huge tables a hash bucket at a time: a single 96M-row window
+            # sort needs more disk than the box has (seen: "Disk quota exceeded").
+            buckets = int(math.ceil(before / chunk_rows))
+            hexpr = "hash(" + ", ".join(f"t.{q(c)}" for c in pk) + ")"
+            parts = []
+            for k in range(buckets):
+                pf = dst.parent / f".{dst.stem}.part{k}.parquet"
+                pq = str(pf).replace("'", "''")
+                con.execute(f"COPY ({build_sql(f'WHERE {hexpr} % {buckets} = {k}')}) "
+                            f"TO '{pq}' (FORMAT PARQUET, COMPRESSION 'ZSTD')")
+                parts.append(pf)
+            flist = "[" + ",".join("'" + str(pf).replace("'", "''") + "'" for pf in parts) + "]"
+            con.execute(f"COPY (SELECT * FROM read_parquet({flist}, union_by_name=true)) "
+                        f"TO '{d}' (FORMAT PARQUET, COMPRESSION 'ZSTD')")
+            for pf in parts:
+                pf.unlink(missing_ok=True)
+        else:
+            con.execute(f"COPY ({build_sql()}) TO '{d}' (FORMAT PARQUET, COMPRESSION 'ZSTD')")
     else:
         sql = f"SELECT {', '.join(select)} FROM read_parquet('{s}') t"
-
-    d = str(dst).replace("'", "''")
-    con.execute(f"COPY ({sql}) TO '{d}' (FORMAT PARQUET, COMPRESSION 'ZSTD')")
+        d = str(dst).replace("'", "''")
+        con.execute(f"COPY ({sql}) TO '{d}' (FORMAT PARQUET, COMPRESSION 'ZSTD')")
     after = con.execute(f"SELECT COUNT(*) FROM read_parquet('{d}')").fetchone()[0]
     blanked = 0
     junk_counts = {}
@@ -140,6 +169,10 @@ def main(argv=None):
     ap.add_argument("--exclude", action="append", default=[], metavar="TABLE",
                     help="leave a table out (e.g. village_talk, which holds personal data)")
     ap.add_argument("--exclude-reason", default="excluded when cleaning")
+    ap.add_argument("--memory", default="6GB", help="DuckDB memory limit")
+    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--chunk-rows", type=int, default=6_000_000,
+                    help="dedupe rows in hash buckets of this size (0=off)")
     args = ap.parse_args(argv)
 
     src, out = Path(args.src), Path(args.out)
@@ -154,13 +187,20 @@ def main(argv=None):
 
     pks = primary_keys()
     con = duckdb.connect()
+    con.execute(f"SET memory_limit='{args.memory}'")
+    con.execute(f"SET threads={int(args.threads)}")
+    con.execute("SET preserve_insertion_order=false")
+    tmpdir = (out / "_tmp").resolve()
+    tmpdir.mkdir(parents=True, exist_ok=True)
+    con.execute(f"SET temp_directory='{str(tmpdir).replace(chr(39), chr(39) * 2)}'")
     tables = {}
     for f in files:
         name = f.stem
         pk = pks.get(name, [])
         if not pk:
             print(f"WARN {name}: no primary key in load.SCHEMA, copied without dedupe", file=sys.stderr)
-        tables[name] = clean_table(con, f, out / "parquet" / f.name, pk, name)
+        tables[name] = clean_table(con, f, out / "parquet" / f.name, pk, name,
+                                    chunk_rows=args.chunk_rows)
 
     manifest = {}
     mpath = src / "_manifest.json"
@@ -172,7 +212,8 @@ def main(argv=None):
     if "village_detail" in tables:
         manifest["village_detail_rows"] = tables["village_detail"]["rows"]
     if args.exclude:
-        listed = {e["table"] for e in manifest.get("excluded_tables", [])}
+        listed = {e["table"] if isinstance(e, dict) else e
+                  for e in manifest.get("excluded_tables", [])}
         manifest.setdefault("excluded_tables", []).extend(
             {"table": t, "reason": args.exclude_reason} for t in args.exclude if t not in listed)
     manifest["cleaned"] = {
